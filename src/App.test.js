@@ -47,15 +47,16 @@ test('the hero and the 30-second brief lead to the work, the CV and the email', 
 
 test('keeps project order, destinations and project pages', () => {
   render(<App />);
-  expect(PROJECTS.map((project) => project.id)).toEqual(['formascale', 'rasterizer', 'raceforesight', 'videoflow', 'vitk', 'raytracer', 'ocr']);
+  expect(PROJECTS.map((project) => project.id)).toEqual(['vulu', 'frameseek', 'formascale', 'rasterizer', 'raceforesight', 'nextround', 'videoflow', 'vitk', 'raytracer', 'ocr']);
   const titles = within(screen.getByRole('region', { name: "Projects I've built." })).getAllByRole('heading', { level: 3 }).slice(0, PROJECTS.length);
   expect(titles.map((title) => title.textContent)).toEqual(PROJECTS.map((project) => project.title));
   for (const [name, repo] of [['Raytracer', 'raytracer'], ['Sudoku OCR Solver', 'ocr'], ['Rasterizer', 'rasterizer']]) {
     expect(screen.getByRole('link', { name: `View ${name} on GitHub (opens in a new tab)` }))
       .toHaveAttribute('href', `https://github.com/shuigami/${repo}`);
   }
-  const pages = screen.getAllByRole('link', { name: /^Project page/ });
-  expect(pages.map((link) => link.getAttribute('href'))).toEqual(['https://shuigami.github.io/FormaScale/', 'https://shuigami.github.io/Rasterizer/']);
+  const pages = screen.getAllByRole('link', { name: /^(Project page|Live site)/ });
+  expect(pages.map((link) => link.getAttribute('href'))).toEqual(['https://vulu.shuii.net', 'https://frameseek.shuii.net', 'https://shuii.net/FormaScale/', 'https://shuii.net/Rasterizer/']);
+  expect(screen.queryByRole('link', { name: 'View FrameSeek on GitHub (opens in a new tab)' })).not.toBeInTheDocument();
 });
 
 test('skills are grounded in projects: lit tools are buttons, others are plain labels', () => {
@@ -75,10 +76,10 @@ test('the skills matrix maps every area to the projects and experience that used
   const rows = within(matrix).getAllByRole('row');
   expect(rows).toHaveLength(SKILL_AREAS.length + 1);
   const headers = within(rows[0]).getAllByRole('columnheader').map((header) => header.textContent);
-  expect(headers.slice(1)).toEqual(['FormaScale', 'Rasterizer', 'RaceForesight', 'VideoFlow', 'VITK-Project', 'Raytracer', 'Sudoku OCR', 'Groupe ADP']);
+  expect(headers.slice(1)).toEqual(['Vulu', 'FrameSeek', 'FormaScale', 'Rasterizer', 'RaceForesight', 'NextRound', 'VideoFlow', 'VITK-Project', 'Raytracer', 'Sudoku OCR', 'Groupe ADP']);
   const graphics = within(matrix).getByRole('row', { name: /Computer graphics & rendering/ });
   const used = within(graphics).getAllByRole('cell').map((cell) => cell.textContent);
-  expect(used).toEqual(['Not used', 'Used', 'Not used', 'Not used', 'Not used', 'Used', 'Not used', 'Not used']);
+  expect(used).toEqual(['Not used', 'Not used', 'Not used', 'Used', 'Not used', 'Not used', 'Not used', 'Not used', 'Used', 'Not used', 'Not used']);
   // The first area is active by default, and its related columns are highlighted.
   expect(rows[1]).toHaveClass('is-active');
   expect(within(rows[0]).getByText('RaceForesight')).toHaveClass('is-related');

@@ -61,9 +61,9 @@ function ProjectSpread({ project, lit, open, onToggle, spreadRef }) {
           {cta}<span className="sr-only"> — {project.title}</span> <span aria-hidden="true">{open ? "↑" : "↓"}</span>
         </button>
         {project.demo && <a className="pill-link" href={project.demo} target="_blank" rel="noopener noreferrer">
-          <span className="pill-dot" aria-hidden="true" />Project page <span aria-hidden="true">↗</span><span className="sr-only"> for {project.title} (opens in a new tab)</span>
+          <span className="pill-dot" aria-hidden="true" />{project.demoLabel || "Project page"} <span aria-hidden="true">↗</span><span className="sr-only"> for {project.title} (opens in a new tab)</span>
         </a>}
-        <a className="quiet-link" href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub (opens in a new tab)`}>GitHub <span aria-hidden="true">↗</span></a>
+        {project.github && <a className="quiet-link" href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub (opens in a new tab)`}>GitHub <span aria-hidden="true">↗</span></a>}
       </div>
     </div>
     {open && <CaseStudy project={project} id={caseId} />}

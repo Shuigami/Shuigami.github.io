@@ -1,6 +1,6 @@
 # 🌟 Ewan Schwaller's Portfolio Website
 
-[![Deploy Status](https://img.shields.io/badge/Deploy-GitHub%20Pages-success?style=flat-square&logo=github)](https://shuigami.github.io/)
+[![Deploy Status](https://img.shields.io/badge/Deploy-GitHub%20Pages-success?style=flat-square&logo=github)](https://shuii.net/)
 [![React](https://img.shields.io/badge/React-19.1.0-blue?style=flat-square&logo=react)](https://reactjs.org/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
@@ -10,7 +10,7 @@
 
 Welcome to my personal portfolio website! This project represents my skills, projects, and experiences as a passionate software engineering student. The website features a clean, modern design with smooth animations and mobile responsiveness.
 
-**🌐 Live Demo:** [shuigami.github.io](https://shuigami.github.io/)
+**🌐 Live Demo:** [shuii.net](https://shuii.net/)
 
 ## ✨ Features
 
@@ -154,8 +154,8 @@ Feel free to contribute to this project! Here's how:
 ## 📧 Contact
 
 **Ewan Schwaller**
-- 🌐 Website: [shuigami.github.io](https://shuigami.github.io/)
-- 📧 Email: [Contact form on website](https://shuigami.github.io/#contact)
+- 🌐 Website: [shuii.net](https://shuii.net/)
+- 📧 Email: [Contact form on website](https://shuii.net/#contact)
 - 🎓 Student at EPITA
 
 ## 📄 License

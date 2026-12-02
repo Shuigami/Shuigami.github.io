@@ -18,20 +18,20 @@ test("a trail filter sorts matching projects first and dims the others", () => {
   expect(filters().getByRole("button", { name: "All trails" })).toHaveAttribute("aria-pressed", "true");
   fireEvent.click(filters().getByRole("button", { name: "Computer Graphics", exact: true }));
   expect(filters().getByRole("button", { name: "Computer Graphics", exact: true })).toHaveAttribute("aria-pressed", "true");
-  expect(spreadTitles()).toEqual(["Rasterizer", "Raytracer", "FormaScale", "RaceForesight", "VideoFlow", "VITK-Project", "Sudoku OCR Solver"]);
+  expect(spreadTitles()).toEqual(["Rasterizer", "Raytracer", "Vulu", "FrameSeek", "FormaScale", "RaceForesight", "NextRound", "VideoFlow", "VITK-Project", "Sudoku OCR Solver"]);
   for (const title of ["Rasterizer", "Raytracer"]) expect(spread(title)).toHaveAttribute("data-lit", "true");
   for (const title of ["FormaScale", "VideoFlow", "Sudoku OCR Solver"]) {
     expect(spread(title)).toHaveAttribute("data-lit", "false");
     expect(spread(title)).toHaveClass("is-dimmed");
   }
-  expect(screen.getByText("2 of 7 projects use Computer Graphics, listed first.")).toBeInTheDocument();
+  expect(screen.getByText("2 of 10 projects use Computer Graphics, listed first.")).toBeInTheDocument();
 
   fireEvent.click(filters().getByRole("button", { name: "Machine Learning", exact: true }));
-  expect(spreadTitles()[0]).toBe("RaceForesight");
-  expect(spreadTitles().slice(1)).toEqual(["FormaScale", "Rasterizer", "VideoFlow", "VITK-Project", "Raytracer", "Sudoku OCR Solver"]);
+  expect(spreadTitles().slice(0, 2)).toEqual(["FrameSeek", "RaceForesight"]);
+  expect(spreadTitles().slice(2)).toEqual(["Vulu", "FormaScale", "Rasterizer", "NextRound", "VideoFlow", "VITK-Project", "Raytracer", "Sudoku OCR Solver"]);
 
   fireEvent.click(filters().getByRole("button", { name: "All trails" }));
-  expect(spreadTitles()).toEqual(["FormaScale", "Rasterizer", "RaceForesight", "VideoFlow", "VITK-Project", "Raytracer", "Sudoku OCR Solver"]);
+  expect(spreadTitles()).toEqual(["Vulu", "FrameSeek", "FormaScale", "Rasterizer", "RaceForesight", "NextRound", "VideoFlow", "VITK-Project", "Raytracer", "Sudoku OCR Solver"]);
   for (const article of within(projectsRegion()).getAllByRole("article")) expect(article).not.toHaveClass("is-dimmed");
 });
 
@@ -39,7 +39,7 @@ test("the image side is fixed per project and does not change when filtering", (
   render(<App />);
   const sides = () => Object.fromEntries(within(projectsRegion()).getAllByRole("article").map((article) => [article.getAttribute("aria-labelledby"), article.classList.contains("is-reversed")]));
   const before = sides();
-  expect(before).toMatchObject({ "project-formascale": false, "project-rasterizer": true, "project-raceforesight": false, "project-ocr": false });
+  expect(before).toMatchObject({ "project-formascale": false, "project-rasterizer": true, "project-raceforesight": false, "project-ocr": true });
   fireEvent.click(filters().getByRole("button", { name: "Medical Imaging" }));
   expect(sides()).toEqual(before);
 });

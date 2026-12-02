@@ -60,3 +60,11 @@ between masks are not presented as proof of clinical progression.
 NeuralComposer remains a skills reference but is excluded from featured case
 studies as requested. Existing Raytracer and Rasterizer cover priorities are
 preserved.
+
+## December 2026 additions
+
+Vulu, FrameSeek and NextRound were added from the author's project bank
+("Banque de projets"). Their live URLs (vulu.shuii.net, frameseek.shuii.net)
+and figures come from that bank. FrameSeek has no public repository listed, so
+its spread shows no GitHub link. The portfolio domain is now shuii.net
+(`public/CNAME`).

@@ -21,6 +21,9 @@ when supplying the material below.
 | VITK-Project | Four figures available: 3D segmentations, automatic segmentation, spatial change map and segmented volume comparison | Your exact role, dataset context, a challenge and its solution; the supplied figures describe algorithmic measurements on example data without clinical validation |
 | Raytracer | Three scenes available; optional future comparison: matching renders with and without anti-aliasing | Your exact role, individual/team context, one challenge and its solution, any measured rendering time with scene/resolution/hardware |
 | Sudoku OCR Solver | Grid detection/cell extraction; source image alongside recognized and solved grid | Your responsibilities within STEL, a challenge and its solution, recognition/solving results with test conditions |
+| Vulu | Library view; title page | Captures only; facts come from the project bank (solo, 289 commits, live at vulu.shuii.net) |
+| FrameSeek | Search results; benchmarks page | Captures and the GitHub link if the repository is public; recall@5 92 % and ~300 ms come from the project bank |
+| NextRound | Competition overview | Captures; a live URL if it gets deployed |
 | Rasterizer | Six scenes available; optional future comparisons: wireframe vs. shaded views and flat/Phong/toon views of the same model | Your exact role, individual/team context, a challenge and its solution, any measured frame rate with scene/resolution/hardware |
 
 PNG, JPEG or WebP images are suitable. Supply the original captures rather than

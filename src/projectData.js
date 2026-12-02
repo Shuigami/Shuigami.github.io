@@ -2,11 +2,40 @@
 // Personal contributions, retrospective challenges and metrics await the author.
 export const PROJECTS = [
   {
+    id: "vulu", title: "Vulu", category: "Full-stack & DevOps", context: "Personal project · solo · in production",
+    summary: "Track films, series, anime, manga and books in one place, from the database to continuous deployment.",
+    description: "A SvelteKit and PostgreSQL web application designed, built and deployed solo, served from Docker containers on a VPS.",
+    technologies: ["SvelteKit", "TypeScript", "PostgreSQL", "Drizzle", "Docker", "Caddy", "GitHub Actions"], skills: ["Web Development", "Cloud", "Docker"],
+    github: "https://github.com/Shuigami/Vulu", demo: "https://vulu.shuii.net", demoLabel: "Live site", image: null,
+    objective: "Build a complete tracker for everything watched and read, with fuzzy search, accounts and a production deployment.",
+    approach: ["Specification and data schema written before the code, then SvelteKit in TypeScript with Drizzle ORM on PostgreSQL 16 and pg_trgm fuzzy search.", "Better Auth sign-in (email, Google, GitHub) and pg-boss background jobs.", "Five Docker containers (Caddy over HTTPS, app, worker, PostgreSQL, migrations), with an image published to ghcr.io by GitHub Actions on each tag and CI running lint, type checks and tests."],
+    outcome: "A full web application designed, built and put into production solo, with 289 commits between 8 and 24 November 2026. It is live at vulu.shuii.net.",
+    gallery: [
+      { title: "Library", caption: "Library capture coming soon.", needed: "A user library mixing films, series, anime, manga and books." },
+      { title: "Title page", caption: "Title page capture coming soon.", needed: "A title page showing its details and tracking status." },
+    ],
+  },
+  {
+    id: "frameseek", title: "FrameSeek", category: "Multimodal search & MLOps", context: "Personal project · solo · in production",
+    summary: "Describe a moment in a film and get back the exact shot, with its timecode and a player ready to start there.",
+    description: "A hybrid video-scene search engine combining SigLIP 2 image embeddings, faster-whisper transcripts and BGE-M3 text embeddings in Qdrant, served without a GPU.",
+    technologies: ["Python", "SigLIP 2", "faster-whisper", "BGE-M3", "Qdrant", "ONNX", "FastAPI", "Docker"], skills: ["Python", "Machine Learning", "Computer Vision", "Web Development", "Cloud", "Docker"],
+    github: null, demo: "https://frameseek.shuii.net", demoLabel: "Live site", image: null,
+    objective: "Find a scene from a plain-language description (\u201ca character running in the rain at night\u201d), whether it is visual, spoken or both.",
+    approach: ["Encode keyframes with SigLIP 2, transcribe dialogue with faster-whisper and encode it with BGE-M3 (dense and sparse).", "Query two Qdrant collections and merge them with Reciprocal Rank Fusion.", "Index offline on a GPU, then serve from a CPU-only VPS with query encoders exported to ONNX, FastAPI, Docker Compose, Caddy and GitHub Actions CI."],
+    outcome: "A multimodal search engine online at frameseek.shuii.net, indexed only on freely licensed films (Blender Open Movies and public-domain works), with a public benchmarks page.",
+    resultNote: "Measured on about 100 annotated queries (visual, dialogue and mixed, a third of them in French): recall@5 of 92% and about 300 ms per answer on the VPS.",
+    gallery: [
+      { title: "Search results", caption: "Search capture coming soon.", needed: "A natural-language query with its matching shots, timecodes and thumbnails." },
+      { title: "Benchmarks", caption: "Benchmarks capture coming soon.", needed: "The public benchmarks page with its query set and recall scores." },
+    ],
+  },
+  {
     id: "formascale", title: "FormaScale", category: "Computer vision & 3D", context: "Experimental project",
     summary: "Explore photo-based 3D reconstruction, from offline captures to a live phone-to-PC workflow.",
     description: "A Python reconstruction workflow using COLMAP and pycolmap, with capture preparation, reconstruction diagnostics and an experimental live interface.",
     technologies: ["Python", "COLMAP", "pycolmap", "OpenCV"], skills: ["Python", "Computer Vision", "3D Reconstruction"],
-    github: "https://github.com/Shuigami/FormaScale", demo: "https://shuigami.github.io/FormaScale/", image: null,
+    github: "https://github.com/Shuigami/FormaScale", demo: "https://shuii.net/FormaScale/", image: null,
     objective: "Reconstruct scenes from photographs and explore how capture, calibration and scale affect 3D measurements.",
     approach: ["Prepare image captures and reconstruct sparse geometry with COLMAP / pycolmap.", "Compare reconstruction outputs with diagnostics and DTU evaluation tools.", "Explore phone-to-PC keyframe capture and optional dense reconstruction."],
     outcome: "An experimental offline and live reconstruction workflow. Metric scale and measurement accuracy remain to be validated.",
@@ -21,7 +50,7 @@ export const PROJECTS = [
     summary: "Build a 3D image one triangle at a time, with switchable shading.",
     description: "A C++ software rendering pipeline with depth testing, multiple shading models and interactive camera controls.",
     technologies: ["C++17", "SDL2", "CMake"], skills: ["C/C++", "Computer Graphics", "SDL2", "CMake"],
-    github: "https://github.com/shuigami/rasterizer", demo: "https://shuigami.github.io/Rasterizer/", image: "rasterizer/fountain-garden.jpg",
+    github: "https://github.com/shuigami/rasterizer", demo: "https://shuii.net/Rasterizer/", image: "rasterizer/fountain-garden.jpg",
     objective: "Render 3D meshes through a software rasterization pipeline and explore different shading and lighting techniques.",
     approach: ["Triangle rasterization with barycentric interpolation and Z-buffer depth testing.", "Flat, Phong and toon shading, plus shadow mapping.", "SDL2 window management, camera controls and wireframe rendering."],
     outcome: "An interactive software renderer with switchable shading and wireframe modes. The gallery showcases geometric primitives, a village, a solar system, a temple, a garden and the original well model.",
@@ -49,6 +78,19 @@ export const PROJECTS = [
       { src: "raceforesight/tyre-strategies.jpg", title: "Tyre strategies", caption: "The four fastest dry tyre plans for the race, with compounds and pit window. For this race the four one-stop plans are predicted to finish level." },
       { src: "raceforesight/prediction-vs-result.jpg", title: "Forecast scored against the race", caption: "A forecast locked before lights out for the 2026 Mexico City Grand Prix, scored against the official result: finishing-order Spearman 0.835, one of three podium finishers found. The race-time model missed that race's duration by about 40 minutes." },
       { src: "raceforesight/model-evaluation.jpg", title: "Model evaluation", caption: "Lap-time XGBoost model scored on held-out laps from sessions later than the training window: MAE 2.83 s and RMSE 4.74 s, trained on 59,104 laps." },
+    ],
+  },
+  {
+    id: "nextround", title: "NextRound", category: "Full-stack web", context: "Personal project · solo",
+    summary: "Follow esports competitions and understand what each match is worth.",
+    description: "A full-stack esports tracker for League of Legends, Valorant, Rocket League and Overwatch, with formats and stakes explained for every match.",
+    technologies: ["Next.js", "React", "FastAPI", "PostgreSQL", "Docker"], skills: ["Python", "Web Development", "Docker"],
+    github: "https://github.com/Shuigami/NextRound", image: null,
+    objective: "Make competition formats readable and show why each upcoming match matters.",
+    approach: ["Next.js 16 and React 19 frontend with a FastAPI backend.", "SQLAlchemy and Alembic on PostgreSQL 17, run with Docker Compose.", "Periodic synchronisation of real PandaScore data, or a demo mode that runs without any key, plus Google sign-in and emails."],
+    outcome: "A full-stack application that synchronises external data and can be tried in demo mode without any API key.",
+    gallery: [
+      { title: "Competition overview", caption: "Competition capture coming soon.", needed: "A tournament view with its format and upcoming matches." },
     ],
   },
   {
@@ -115,4 +157,4 @@ export const PROJECTS = [
   },
 ];
 
-export const PROJECT_SKILLS = ["C/C++", "Python", "Computer Graphics", "Computer Vision", "Machine Learning", "3D Reconstruction", "Medical Imaging", "Web Development", "Cloud", "SDL2", "CMake", "Neural Networks"];
+export const PROJECT_SKILLS = ["C/C++", "Python", "Computer Graphics", "Computer Vision", "Machine Learning", "3D Reconstruction", "Medical Imaging", "Web Development", "Cloud", "SDL2", "CMake", "Neural Networks", "Docker"];

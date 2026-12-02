@@ -5,10 +5,11 @@
 export const SKILL_AREAS = [
   {
     id: "ai", title: "Machine learning & generative AI",
-    relatedProjects: ["raceforesight"],
-    description: "Predictive modelling, DCGAN image generation, LSTM melodies and integration of pretrained music models.",
-    technologies: ["Python", "PyTorch", "TensorFlow / Keras", "scikit-learn", "XGBoost", "Transformers"],
+    relatedProjects: ["frameseek", "raceforesight"],
+    description: "Multimodal video search, predictive modelling, DCGAN image generation, LSTM melodies and integration of pretrained music models.",
+    technologies: ["Python", "PyTorch", "TensorFlow / Keras", "scikit-learn", "XGBoost", "Transformers", "Qdrant"],
     examples: [
+      { label: "FrameSeek", href: "https://frameseek.shuii.net" },
       { label: "DCGAN", href: "https://github.com/Shuigami/DCGAN" },
       { label: "NeuralComposer", href: "https://github.com/Shuigami/NeuralComposer" },
       { label: "RaceForesight", href: "https://github.com/Shuigami/RaceForesight" },
@@ -16,7 +17,7 @@ export const SKILL_AREAS = [
   },
   {
     id: "vision", title: "Computer vision & 3D imaging",
-    relatedProjects: ["formascale", "vitk", "ocr"],
+    relatedProjects: ["frameseek", "formascale", "vitk", "ocr"],
     description: "Image preprocessing and digit recognition, medical-image segmentation and registration, and experiments in photo-based 3D reconstruction.",
     technologies: ["C", "Python", "NumPy", "OpenCV", "ITK", "VTK", "COLMAP / pycolmap"],
     examples: [
@@ -38,20 +39,21 @@ export const SKILL_AREAS = [
   },
   {
     id: "web", title: "Full-stack development & APIs",
-    relatedProjects: ["raceforesight", "videoflow", "adp"],
-    description: "Internal monitoring tools at Groupe ADP and project interfaces connecting web frontends, REST APIs and application data.",
-    technologies: ["C#", "Blazor", "ASP.NET Core", "Entity Framework", "React", "Next.js", "TypeScript", "FastAPI"],
+    relatedProjects: ["vulu", "frameseek", "raceforesight", "nextround", "videoflow", "adp"],
+    description: "Internal monitoring tools at Groupe ADP and full-stack applications in production, connecting web frontends, REST APIs and databases.",
+    technologies: ["C#", "Blazor", "ASP.NET Core", "Entity Framework", "SvelteKit", "React", "Next.js", "TypeScript", "FastAPI", "PostgreSQL"],
     examples: [
       { label: "Groupe ADP experience", href: "#route" },
+      { label: "Vulu", href: "https://vulu.shuii.net" },
       { label: "RaceForesight", href: "https://github.com/Shuigami/RaceForesight" },
       { label: "This portfolio", href: "https://github.com/Shuigami/Shuigami.github.io" },
     ],
   },
   {
-    id: "media", title: "Cloud & media pipelines",
-    relatedProjects: ["videoflow"],
-    description: "Event-driven video processing, transcoding and live job updates, plus speech transcription and translated subtitle generation.",
-    technologies: ["AWS Lambda", "S3", "DynamoDB", "EventBridge", "AWS SAM", "FFmpeg", "Whisper", "MarianMT"],
+    id: "media", title: "Cloud, DevOps & media pipelines",
+    relatedProjects: ["vulu", "frameseek", "videoflow"],
+    description: "Self-hosted deployments with Docker, Caddy and CI/CD, event-driven video processing, transcoding and live job updates, plus speech transcription and translated subtitle generation.",
+    technologies: ["Docker", "Caddy", "GitHub Actions", "AWS Lambda", "S3", "DynamoDB", "EventBridge", "AWS SAM", "FFmpeg", "Whisper", "MarianMT"],
     examples: [
       { label: "VideoFlow", href: "https://github.com/Shuigami/VideoFlow" },
       { label: "Subtitle Translator AI", href: "https://github.com/Shuigami/subtitle-translator-ai" },
