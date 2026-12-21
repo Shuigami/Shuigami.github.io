@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio d'Ewan : pistes et maquettes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #f6f7f5; --ink: #1d2124; --muted: #5d656b; --rule: #d5d9d6; --accent: #12866e; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 400 17px/1.6 "Schibsted Grotesk", system-ui, sans-serif; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  header { padding: 80px 0 56px; }
+  h1 { font-size: clamp(38px, 5vw, 68px); font-weight: 900; letter-spacing: -.03em; line-height: 1; max-width: 16ch; }
+  header p { margin-top: 22px; max-width: 62ch; color: var(--muted); font-size: 19px; }
+  h2 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 8px; }
+  section { padding: 56px 0; border-top: 1px solid var(--rule); }
+  .lede { color: var(--muted); max-width: 64ch; margin-bottom: 32px; }
+
+  .issues { padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px 48px; counter-reset: i; }
+  .issues li { list-style: none; }
+  .issues h3 { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  .issues p { color: var(--muted); max-width: 56ch; }
+  .issues p b { color: var(--ink); font-weight: 500; }
+
+  .dir { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; padding: 40px 0; border-top: 1px solid var(--rule); align-items: start; }
+  .dir:first-of-type { border-top: 0; }
+  .dir a.shot { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule); }
+  .dir img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; object-position: top; transition: transform .4s ease; }
+  .dir a.shot:hover img { transform: scale(1.02); }
+  .dir h3 { font-size: 34px; font-weight: 900; letter-spacing: -.03em; line-height: 1; }
+  .dir .pitch { font-size: 19px; margin: 12px 0 18px; }
+  .dir dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 16px; font-size: 16px; }
+  .dir dt { color: var(--muted); }
+  .dir .open { display: inline-block; margin-top: 20px; font-weight: 500; }
+
+  .reco { background: var(--ink); color: var(--bg); border-radius: 8px; padding: 40px; margin: 8px 0 80px; }
+  .reco h2 { margin-bottom: 14px; }
+  .reco p { max-width: 70ch; color: #c9cfd2; } .reco p + p { margin-top: .8em; }
+  .reco b { color: #fff; font-weight: 500; }
+
+  @media (max-width: 820px) { .wrap { padding: 0 20px; } .issues, .dir { grid-template-columns: 1fr; } .dir { gap: 20px; } .reco { padding: 28px; } }
+  @media (prefers-reduced-motion: reduce) { .dir img { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Ton portfolio, cinq autres façons de le raconter.</h1>
+  <p>D'abord ce qui freine la version actuelle, ensuite cinq maquettes cliquables. Chacune part d'un de tes projets plutôt que d'un thème plaqué : tes rendus, tes scans, tes modèles F1. Tous les textes et les images viennent de ton dépôt, rien n'est inventé.</p>
+</header>
+
+<section>
+  <h2>Ce que je changerais, quel que soit le style</h2>
+  <p class="lede">Le site actuel est soigné et honnête sur ce qui manque. Mais un recruteur qui y passe 30 secondes ne voit ni ton travail ni ce que tu cherches.</p>
+  <ul class="issues">
+    <li><h3>Le premier écran parle de Dune, pas de toi</h3><p>Coucher de soleil, silhouette en cape, ver des sables en thème sombre : c'est l'imagerie du film. Ça ne dit rien de ton métier, et l'image n'est pas de toi. <b>Tu as mieux : tes propres rendus.</b> Un étudiant de la majeure IMAGE devrait ouvrir sur une image qu'il a calculée.</p></li>
+    <li><h3>La métaphore d'expédition prend toute la place</h3><p>« Waypoint 01 », « Departure », coordonnées GPS, rail de progression, petites étiquettes en capitales espacées au-dessus de chaque titre. C'est du décor qui ralentit la lecture. <b>Garde un seul geste fort, enlève le reste.</b></p></li>
+    <li><h3>Des cadres vides dans la sélection</h3><p>FormaScale et VideoFlow affichent « capture coming soon ». Un cadre vide coûte plus cher qu'un projet absent. <b>Sors-les de la sélection</b> jusqu'aux captures, ou remplace-les par un schéma d'architecture que tu dessines (VideoFlow s'y prête bien).</p></li>
+    <li><h3>La page fait plus de 10 000 px</h3><p>Projets, puis liste GitHub, puis compétences, puis matrice compétences × projets : la même information quatre fois. <b>Fusionne en une seule liste de projets filtrable</b> et renvoie vers GitHub pour le reste.</p></li>
+    <li><h3>On ne sait pas ce que tu cherches</h3><p>« Final-year internship in progress » sans l'entreprise, le sujet ni la suite. <b>Dis-le en une phrase dans le premier écran :</b> le type de poste (graphique, vision, IA appliquée), la date de disponibilité, Paris ou Montréal.</p></li>
+    <li><h3>Ton adresse EPITA va expirer</h3><p>Le contact principal est ewan.schwaller@epita.fr. <b>Passe sur une adresse pérenne</b> avant d'envoyer des candidatures, sinon les liens partagés aujourd'hui casseront après le diplôme.</p></li>
+    <li><h3>Tes démos sont cachées</h3><p>Le Rasterizer et FormaScale ont une démo en ligne, enfouie dans une modale. <b>Une démo jouable vaut dix captures :</b> mets-la au niveau du titre du projet.</p></li>
+    <li><h3>Une version française</h3><p>Tu vises la France et le Québec. <b>Un bouton FR / EN</b> est un vrai plus pour les recruteurs francophones et ça montre ton double cursus.</p></li>
+    <li><h3>L'aperçu de partage et le README</h3><p>L'aperçu de partage montre ta photo avec « Software Engineering Student at EPITA », une description périmée. Le README est rempli d'émojis génériques qui ne te ressemblent pas. <b>Une image de partage tirée d'un de tes rendus</b> et un README sobre suffisent.</p></li>
+    <li><h3>Des résultats chiffrés pour ADP</h3><p>Les stages ADP listent des tâches, pas des effets. <b>Un seul chiffre vrai</b> (utilisateurs de l'outil, temps gagné, nombre de tableaux de bord) pèse plus que cinq puces.</p></li>
+  </ul>
+</section>
+
+<section>
+  <h2>Cinq directions</h2>
+  <p class="lede">Ouvre chaque maquette : elles sont interactives. Le premier écran porte toute l'audace, le reste reste sobre et lisible.</p>
+
+  <article class="dir">
+    <a class="shot" href="a-rasterizer.html"><img src="thumbs/a-rasterizer.jpg" alt="Maquette A : ton nom en maillage de triangles low-poly sur fond vert pâle"></a>
+    <div>
+      <h3>A. Raster</h3>
+      <p class="pitch">Ton nom est un maillage de triangles qui se rastérise ligne par ligne au chargement, avec les couleurs de ton jardin à fontaine.</p>
+      <dl><dt>Le moment fort</dt><dd>Boutons Wireframe, Flat, Toon, Depth : les modes de ton vrai rasterizer. Le pointeur déplace la lumière.</dd>
+      <dt>Ambiance</dt><dd>Claire, vert menthe de tes rendus, grotesque grasse.</dd>
+      <dt>Pour</dt><dd>Studios de jeu, moteurs 3D, équipes graphiques.</dd></dl>
+      <a class="open" href="a-rasterizer.html">Ouvrir la maquette A</a>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="b-lightbox.html"><img src="thumbs/b-lightbox.jpg" alt="Maquette B : table lumineuse avec une bande de négatifs"></a>
+    <div>
+      <h3>B. Table lumineuse</h3>
+      <p class="pitch">Une planche-contact : tes rendus en négatifs qui se développent au survol, annotés au crayon gras.</p>
+      <dl><dt>Le moment fort</dt><dd>Chaque projet affiche son histogramme RVB, calculé en direct dans le navigateur à partir de l'image. Du traitement d'image sur ton propre portfolio.</dd>
+      <dt>Ambiance</dt><dd>Verre éclairé froid, film noir, orange des marquages de bord, rouge crayon.</dd>
+      <dt>Pour</dt><dd>La plus polyvalente : vision, imagerie, graphisme.</dd></dl>
+      <a class="open" href="b-lightbox.html">Ouvrir la maquette B</a>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="c-lumiere.html"><img src="thumbs/c-lumiere.jpg" alt="Maquette C : ton nom projette de longues ombres sous une lumière chaude"></a>
+    <div>
+      <h3>C. Rayons d'ombre</h3>
+      <p class="pitch">La pièce bleu nuit de ton raytracer. Ton pointeur est la lampe ; chaque pixel lance un rayon d'ombre vers lui et les lettres projettent de vraies ombres.</p>
+      <dl><dt>Le moment fort</dt><dd>Un shader WebGL qui fait du lancer de rayons 2D en temps réel. On comprend ton métier sans lire une ligne.</dd>
+      <dt>Ambiance</dt><dd>Sombre mais pas noire, avec le cramoisi, le vert et l'ocre de tes sphères, et une serif très contrastée.</dd>
+      <dt>Pour</dt><dd>Rendu, R&amp;D graphique, effets visuels.</dd></dl>
+      <a class="open" href="c-lumiere.html">Ouvrir la maquette C</a>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="d-pitwall.html"><img src="thumbs/d-pitwall.jpg" alt="Maquette D : tour de chronométrage et graphique de stratégie"></a>
+    <div>
+      <h3>D. Pit wall</h3>
+      <p class="pitch">Le mur des stands : projets dans une tour de chronométrage, parcours dessiné comme le graphique de stratégie pneus de RaceForesight.</p>
+      <dl><dt>Le moment fort</dt><dd>Ta carrière 2018–2026 en relais de pneus : lycée, EPITA, UQAC, stages ADP, stage de fin d'études en cours.</dd>
+      <dt>Ambiance</dt><dd>Asphalte, vibreur rouge et blanc, condensée italique.</dd>
+      <dt>Pour</dt><dd>Data, sport tech. Plus ludique : à garder en page projet de RaceForesight si le reste doit rester sérieux.</dd></dl>
+      <a class="open" href="d-pitwall.html">Ouvrir la maquette D</a>
+    </div>
+  </article>
+
+  <article class="dir">
+    <a class="shot" href="e-viewer.html"><img src="thumbs/e-viewer.jpg" alt="Maquette E : visionneuse médicale en quatre panneaux"></a>
+    <div>
+      <h3>E. Visionneuse</h3>
+      <p class="pitch">Une console de radiologie : ton portrait et tes projets en panneaux, annotés en surimpression comme un scanner, puis un « compte rendu » en guise de bio.</p>
+      <dl><dt>Le moment fort</dt><dd>On glisse sur une image pour régler fenêtre et niveau, comme dans un vrai viewer. Le réticule est synchronisé entre les panneaux, aux couleurs T1 / T2 de VITK.</dd>
+      <dt>Ambiance</dt><dd>Gris console, surimpressions jaune pâle, compte rendu en serif sur papier.</dd>
+      <dt>Pour</dt><dd>Imagerie médicale, medtech, vision industrielle.</dd></dl>
+      <a class="open" href="e-viewer.html">Ouvrir la maquette E</a>
+    </div>
+  </article>
+</section>
+
+<div class="reco">
+  <h2>Mon avis</h2>
+  <p><b>B comme structure, C comme premier écran.</b> La table lumineuse range bien beaucoup de projets et reste lisible pour un recruteur non technique. Le hero à rayons d'ombre est la chose dont on se souviendra, et il prouve ce que tu sais faire au lieu de le dire.</p>
+  <p>Si tu vises surtout le jeu ou le moteur 3D, prends A en entier. Si c'est l'imagerie médicale, E. D est la plus amusante : réserve-la à la page de RaceForesight.</p>
+  <p>Dans tous les cas, commence par les correctifs du haut : retirer les cadres vides, dire ce que tu cherches et changer d'adresse mail. Ça demande une heure et c'est ce qui compte le plus.</p>
+</div>
+</div>
+</body>
+</html>
