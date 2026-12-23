@@ -30,7 +30,6 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#23130d" : "#192325");
   }, [theme]);
 
   const toggle = () => {
