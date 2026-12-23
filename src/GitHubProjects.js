@@ -115,7 +115,6 @@ export default function GitHubProjects() {
     <section className="github-projects" aria-labelledby="github-projects-title">
       <div className="github-projects-header">
         <div>
-          <p className="section-eyebrow">More to explore</p>
           <h3 id="github-projects-title">My public GitHub projects</h3>
           <p>Browse my public repositories, including forks and archived work. This list updates from GitHub.</p>
         </div>

@@ -5,10 +5,11 @@
 export const SKILL_AREAS = [
   {
     id: "ai", title: "Machine learning & generative AI",
-    relatedProjects: ["raceforesight"],
+    relatedProjects: ["frameseek", "raceforesight"],
     description: "Predictive modelling, DCGAN image generation, LSTM melodies and integration of pretrained music models.",
     technologies: ["Python", "PyTorch", "TensorFlow / Keras", "scikit-learn", "XGBoost", "Transformers"],
     examples: [
+      { label: "Frameseek", href: "https://github.com/Shuigami/Frameseek" },
       { label: "DCGAN", href: "https://github.com/Shuigami/DCGAN" },
       { label: "NeuralComposer", href: "https://github.com/Shuigami/NeuralComposer" },
       { label: "RaceForesight", href: "https://github.com/Shuigami/RaceForesight" },
@@ -38,11 +39,13 @@ export const SKILL_AREAS = [
   },
   {
     id: "web", title: "Full-stack development & APIs",
-    relatedProjects: ["raceforesight", "videoflow", "adp"],
+    relatedProjects: ["vulu", "nextround", "raceforesight", "videoflow", "adp"],
     description: "Internal monitoring tools at Groupe ADP and project interfaces connecting web frontends, REST APIs and application data.",
-    technologies: ["C#", "Blazor", "ASP.NET Core", "Entity Framework", "React", "Next.js", "TypeScript", "FastAPI"],
+    technologies: ["C#", "Blazor", "ASP.NET Core", "Entity Framework", "React", "Next.js", "SvelteKit", "TypeScript", "FastAPI", "PostgreSQL"],
     examples: [
       { label: "Groupe ADP experience", href: "#route" },
+      { label: "Vulu", href: "https://github.com/Shuigami/Vulu" },
+      { label: "NextRound", href: "https://github.com/Shuigami/NextRound" },
       { label: "RaceForesight", href: "https://github.com/Shuigami/RaceForesight" },
       { label: "This portfolio", href: "https://github.com/Shuigami/Shuigami.github.io" },
     ],

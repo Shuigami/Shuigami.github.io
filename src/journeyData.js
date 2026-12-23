@@ -94,24 +94,7 @@ export const EDUCATION_STOPS = [
   },
 ];
 
-// Experience and education merged into one horizontal route, oldest first,
-// ending on an open "next" stop.
+// Experience and education merged into one path, most recent first.
 const startYear = (stop) => parseInt(stop.marker, 10);
 
-export const ROUTE_STOPS = [
-  ...[...EXPERIENCE_STOPS, ...EDUCATION_STOPS].sort((a, b) => startYear(a) - startYear(b)),
-  {
-    id: "next", kind: "Open", marker: "Next", period: "Upcoming",
-    title: "Your team?",
-    organization: "After the final-year internship",
-    summary: "I'm completing my final-year internship to validate both degrees. Let's talk about what comes next.",
-    details: [],
-    tags: ["Contact"],
-  },
-];
-
-// Open on the most recent study stop.
-export const DEFAULT_ROUTE_STOP = ROUTE_STOPS.reduce(
-  (latest, stop, index) => (stop.kind === "Study" && (latest < 0 || startYear(stop) >= startYear(ROUTE_STOPS[latest])) ? index : latest),
-  -1,
-);
+export const PATH_STOPS = [...EXPERIENCE_STOPS, ...EDUCATION_STOPS].sort((a, b) => startYear(b) - startYear(a));

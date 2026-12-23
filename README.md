@@ -15,7 +15,8 @@ Welcome to my personal portfolio website! This project represents my skills, pro
 ## ✨ Features
 
 - 🎨 **Modern Design** - Clean, professional UI with smooth animations
-- 🌓 **Two Color Themes** - Dark with cool slate colors and Light with the site's original warm palette, using a persistent navigation toggle
+- 🔮 **Ray-traced Scene** - One sphere per project, with a light visitors can drag
+- 🌓 **Two Color Themes** - Light and Dark, using a persistent navigation toggle
 - 📱 **Fully Responsive** - Optimized for all devices and screen sizes
 - 🌊 **Smooth Scrolling** - Seamless navigation between sections
 - 🎯 **Interactive Elements** - Hover effects and dynamic content
@@ -23,17 +24,21 @@ Welcome to my personal portfolio website! This project represents my skills, pro
 - 🛠️ **Skills in Practice** - Animated skill cards linked to public projects and professional experience
 - 💼 **Project Showcase** - Detailed project cards with live demos
 - 📝 **Experience Timeline** - Professional experience in chronological order
-- 📧 **Contact Form** - Easy way to get in touch
+- 📧 **Contact** - Email with a copy button, and profile links
 
 ## 🛠️ Tech Stack
 
 The initial theme follows the browser preference. A visitor's choice is saved in
 `localStorage` (`portfolio-theme`), synchronized across tabs and applied before
 React starts through `public/theme-init.js`. Palette tokens live on the document
-root in `src/App.css`, so native dialogs and fullscreen galleries share the same
-colors. The Light theme restores the original warm brown, cream and gold palette;
-Dark keeps the cool slate palette. Both the navigation label and theme status use
-only Light / Dark. Photos retain their original colors.
+root in `src/App.css`; the floor of the opening scene follows the same theme.
+
+The opening scene is drawn by `src/raytracer.js`, a small CPU raytracer (spheres,
+reflective floor, hard shadows, one movable light). It draws a coarse frame at
+once, then refines it. The spheres fall into place on load and hop when selected
+(`src/motion.js`); all motion is off when the visitor asks for reduced motion.
+`public/CNAME` keeps the custom domain attached on deployment. Each featured project needs one sphere in
+`src/sceneData.js`, keyed by its id in `src/projectData.js`.
 
 - **Frontend:** React 19.1.0 ⚛️
 - **Styling:** CSS3 with modern features 🎨
@@ -43,13 +48,12 @@ only Light / Dark. Photos retain their original colors.
 
 ## 🎪 Sections
 
-1. **🏠 Hero** - Welcome section with call-to-action
-2. **👨‍💻 About** - Personal introduction and highlights
-3. **⚡ Skills** - Six domains of practice, technologies and links to concrete examples
-4. **🚀 Projects** - Showcase of my best work
-5. **💼 Experience** - Professional and academic experience
-6. **🎓 Education** - Academic background
-7. **📞 Contact** - Ways to reach out
+1. **🔮 Scene** - Introduction, with one sphere per project
+2. **🚀 Work** - Images and case study of the selected project
+3. **⚡ Skills** - Six domains of practice, linked to concrete examples
+4. **🎓 Path** - Profile, experience and education
+5. **📦 GitHub** - Public repositories, loaded from the GitHub API
+6. **📞 Contact** - Ways to reach out
 
 ## 🚀 Getting Started
 
@@ -98,14 +102,18 @@ only Light / Dark. Photos retain their original colors.
 ### Styling
 
 - **Colors:** Modify CSS variables in `src/App.css`
-- **Fonts:** Update font imports in `src/index.css`
+- **Fonts:** Update the font link in `public/index.html`
 - **Layout:** Adjust component styles in `src/App.css`
 
 ## 📁 Project Structure
 
 ```
 src/
-├── App.js          # Main component with all sections
+├── App.js          # Page structure, introduction and contact
+├── Scene.js        # Opening scene and its controls
+├── raytracer.js    # Scene rendering
+├── Work.js         # Selected project
+├── *Data.js        # Projects, skills, path and spheres
 ├── App.css         # Styling for all components
 ├── App.test.js     # Component tests
 ├── index.js        # React entry point

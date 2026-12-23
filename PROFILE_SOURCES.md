@@ -29,6 +29,9 @@ for the newer AI, imaging, graphics, web and video projects.
 | Repository | Supported profile content |
 | --- | --- |
 | [RaceForesight](https://github.com/Shuigami/RaceForesight) | Python, pandas, scikit-learn, XGBoost, FastAPI, Next.js and TypeScript; race-data preparation and predictive strategy experiments |
+| [Vulu](https://github.com/Shuigami/Vulu) | SvelteKit, TypeScript, PostgreSQL, Drizzle ORM, pg-boss and Docker; self-hosted media tracker |
+| [Frameseek](https://github.com/Shuigami/Frameseek) | SigLIP 2, BGE-M3, Whisper, Qdrant, FastAPI and SvelteKit; figures come from the project's own 106-query evaluation |
+| [NextRound](https://github.com/Shuigami/NextRound) | Next.js, FastAPI and PostgreSQL; esports formats and match scenarios |
 | [FormaScale](https://github.com/Shuigami/FormaScale) | COLMAP/pycolmap and photo-based 3D reconstruction experiments; metric accuracy remains unvalidated in the project documentation |
 | [ProceduralLandscapes](https://github.com/Shuigami/ProceduralLandscapes) | C++, OpenGL, GLSL, procedural terrain, cameras and lighting |
 | [VideoFlow](https://github.com/Shuigami/VideoFlow) | React/TypeScript, Python, FFmpeg, AWS Lambda, S3, DynamoDB, EventBridge and AWS SAM; serverless video-processing project |
@@ -50,10 +53,9 @@ not establish the author's contribution.
 The highlighted project count is the number of featured case studies, derived
 from `PROJECTS.length`; it is not a count of all projects completed.
 
-The featured selection contains FormaScale, RaceForesight, VideoFlow,
-VITK-Project, Raytracer, Sudoku OCR Solver and Rasterizer. FormaScale, RaceForesight
-and VideoFlow use explicit cover/gallery placeholders until the author supplies
-captures. VITK-Project uses four author-supplied figures: 3D segmentations,
+The featured selection contains Vulu, Frameseek, NextRound, FormaScale, RaceForesight, VideoFlow,
+VITK-Project, Raytracer, Sudoku OCR Solver and Rasterizer. The origin of each capture is listed in `CONTENT_TODO.md`.
+VITK-Project uses four author-supplied figures: 3D segmentations,
 automatic segmentation, spatial change mapping and segmented-volume comparison.
 Their measurements concern example masks, without clinical validation; differences
 between masks are not presented as proof of clinical progression.
