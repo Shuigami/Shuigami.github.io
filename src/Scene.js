@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PROJECTS } from "./projectData";
 import { SPHERES, cssColor } from "./sceneData";
 import { createView, isNarrow, project, renderScene, silhouette, sphereAt } from "./raytracer";
-import { reducedMotion } from "./motion";
+import { DROP, HOP, dropHeight, hopHeight, reducedMotion } from "./motion";
 
 const NUDGE = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] };
 const LIGHT_MARGIN = 36;
+const SPHERES_BELOW = 200; // Once less than this of the scene shows, its spheres are off screen.
+const DROP_GAP = 90; // Milliseconds between two spheres when they fall into place.
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const defaultLight = (width) => (isNarrow(width) ? { x: 0.8, y: 410 } : { x: 0.72, y: 190 });
 const currentTheme = () => document.documentElement.dataset.theme || "dark";
@@ -18,6 +20,9 @@ export default function Scene({ selectedId, onSelect, children }) {
   const [moved, setMoved] = useState(null); // Light position chosen by the visitor: x as a share of the width.
   const [coarseOnly, setCoarseOnly] = useState(false);
   const [hovered, setHovered] = useState(-1); // Sphere under the pointer or focused label.
+  const [lifts, setLifts] = useState(() => (reducedMotion() ? null : PROJECTS.map(() => DROP.height))); // Heights above the floor while spheres move.
+  const moves = useRef([]); // Per sphere: { start, height(time), duration }.
+  const lastSelected = useRef(selectedId);
   const [theme, setTheme] = useState(currentTheme);
 
   useEffect(() => {
@@ -40,12 +45,43 @@ export default function Scene({ selectedId, onSelect, children }) {
     return () => observer.disconnect();
   }, []);
 
+  // Spheres fall into place on load; a newly selected one hops.
+  const frame = useRef(0);
+  const play = useCallback(() => {
+    cancelAnimationFrame(frame.current);
+    const step = () => {
+      const now = performance.now();
+      const moving = moves.current.some((move) => move && now < move.start + move.duration);
+      setLifts(moving ? PROJECTS.map((_, i) => (moves.current[i] ? moves.current[i].height(now - moves.current[i].start) : 0)) : null);
+      if (moving) frame.current = requestAnimationFrame(step);
+      else moves.current = [];
+    };
+    frame.current = requestAnimationFrame(step);
+  }, []);
+  useEffect(() => {
+    if (reducedMotion()) return undefined;
+    const start = performance.now() + 150;
+    moves.current = PROJECTS.map((_, i) => ({ start: start + i * DROP_GAP, height: dropHeight, duration: DROP.duration }));
+    play();
+    return () => cancelAnimationFrame(frame.current);
+  }, [play]);
+  useEffect(() => {
+    if (lastSelected.current === selectedId) return;
+    lastSelected.current = selectedId;
+    const index = PROJECTS.findIndex(({ id }) => id === selectedId);
+    const busy = moves.current[index];
+    const visible = hero.current.getBoundingClientRect().bottom > SPHERES_BELOW;
+    if (busy || !visible || reducedMotion()) return;
+    moves.current[index] = { start: performance.now(), height: hopHeight, duration: HOP.duration };
+    play();
+  }, [selectedId, play]);
+
   const view = useMemo(() => createView(size.width, size.height), [size]);
-  const spheres = useMemo(() => PROJECTS.map(({ id }) => {
+  const spheres = useMemo(() => PROJECTS.map(({ id }, index) => {
     const { color, mirror, wide, narrow } = SPHERES[id];
     const [x, z, r] = isNarrow(size.width) ? narrow : wide;
-    return { x, y: r, z, r, color, mirror };
-  }), [size.width]);
+    return { x, y: r + (lifts ? lifts[index] : 0), z, r, color, mirror };
+  }), [size.width, lifts]);
 
   const position = moved || defaultLight(size.width);
   const lightX = clamp(position.x * size.width, LIGHT_MARGIN, size.width - LIGHT_MARGIN);
@@ -53,11 +89,11 @@ export default function Scene({ selectedId, onSelect, children }) {
 
   useEffect(() => {
     let cancel = () => {};
-    const frame = requestAnimationFrame(() => {
-      cancel = renderScene(canvas.current, { view, spheres, light: { x: lightX, y: lightY }, theme, coarseOnly });
+    const request = requestAnimationFrame(() => {
+      cancel = renderScene(canvas.current, { view, spheres, light: { x: lightX, y: lightY }, theme, coarseOnly: coarseOnly || Boolean(lifts) });
     });
-    return () => { cancelAnimationFrame(frame); cancel(); };
-  }, [view, spheres, lightX, lightY, theme, coarseOnly]);
+    return () => { cancelAnimationFrame(request); cancel(); };
+  }, [view, spheres, lightX, lightY, theme, coarseOnly, lifts]);
 
   const moveLight = (x, y) => setMoved({
     x: clamp(x, LIGHT_MARGIN, size.width - LIGHT_MARGIN) / size.width,
@@ -115,7 +151,7 @@ export default function Scene({ selectedId, onSelect, children }) {
       {PROJECTS.map(({ id, title }, index) => {
         const { x, z, r } = spheres[index];
         const foot = project(view, x, 0, z - r * 0.8);
-        return <li key={id} style={{ left: foot.x, top: foot.y + 10 }}>
+        return <li key={id} style={{ left: foot.x, top: foot.y + 10, animationDelay: `${500 + index * DROP_GAP}ms` }}>
           <button type="button" className={index === hovered ? "is-hovered" : undefined} aria-pressed={id === selectedId} aria-label={title} onClick={() => open(id)}
             onPointerEnter={() => setHovered(index)} onPointerLeave={() => setHovered(-1)} onFocus={() => setHovered(index)} onBlur={() => setHovered(-1)}>
             <span className="ball" style={{ background: cssColor(id) }} aria-hidden="true" />{SPHERES[id].label}

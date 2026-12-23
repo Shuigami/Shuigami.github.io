@@ -63,7 +63,8 @@ h3 { font-weight: 600; font-size: 23px; line-height: 1.25; }
 .intro h1 { font-size: clamp(50px, 7.4vw, 108px); font-weight: 700; line-height: 0.92; letter-spacing: -0.025em; }
 .intro h1 span { display: block; }
 .intro p { max-width: 25em; margin-top: 18px; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; }
-.scene-light { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 0; border-radius: 50%; background: radial-gradient(circle, #fffdf4 0 26%, rgb(255 232 176 / 55%) 28%, rgb(255 225 160 / 0%) 70%); cursor: grab; touch-action: none; }
+.scene-light { position: absolute; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; }
+.scene-light::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fffdf4 0 26%, rgb(255 232 176 / 55%) 28%, rgb(255 225 160 / 0%) 70%); }
 .scene-light:active { cursor: grabbing; }
 .scene-hint { position: absolute; top: 62px; left: 50%; translate: -50% 0; color: #fff; font-size: 16px; white-space: nowrap; pointer-events: none; }
 .scene-labels li { position: absolute; translate: -50% 0; }
@@ -195,4 +196,45 @@ h3 { font-weight: 600; font-size: 23px; line-height: 1.25; }
   .github-repo-meta { max-width: none; }
   .github-repo-link .arrow-icon { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Motion */
+@keyframes rise { from { opacity: 0; translate: 0 28px; } }
+@keyframes slide { from { opacity: 0; translate: var(--from) 0; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes breathe { 50% { scale: 1.12; } }
+.top-bar { animation: appear 0.6s ease-out backwards; }
+.intro h1 span, .intro p { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.intro h1 span + span { animation-delay: 0.09s; }
+.intro p { animation-delay: 0.2s; }
+.intro .intro-pick { animation-delay: 0.32s; }
+.scene-light { animation: appear 0.8s 0.5s ease-out backwards; }
+.scene-light::before { animation: breathe 4s 1.3s ease-in-out infinite; }
+.scene-light:is(:hover, :active, :focus-visible)::before { animation-play-state: paused; }
+.scene-labels li { animation: appear 0.4s ease-out backwards; }
+.scene-glow { animation: appear 0.15s ease-out; }
+.from-right { --from: 48px; }
+.from-left { --from: -48px; }
+:is(.from-right, .from-left) > :is(.gallery, .work-pending, .work-text, .case) { animation: slide 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+:is(.from-right, .from-left) > .work-text { animation-delay: 0.06s; }
+:is(.from-right, .from-left) > .case { animation-delay: 0.12s; }
+.gallery figure img { animation: appear 0.35s ease-out; }
+.reveal { opacity: 0; translate: 0 36px; transition: opacity 0.6s ease-out, translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal.is-shown { opacity: 1; translate: none; }
+.stops details[open] ul { animation: rise 0.35s ease-out; }
+body, .skills, .more { transition: background-color 0.35s, color 0.35s; }
+a, .button, .github-button, .github-repo-name, .theme-toggle, .skill-links button { transition: color 0.2s, background-color 0.2s, border-color 0.2s, text-decoration-color 0.2s; }
+.scene-labels button { transition: background-color 0.2s, translate 0.2s; }
+.scene-labels button:hover, .scene-labels .is-hovered { translate: 0 -3px; }
+.work-nav button { transition: background-color 0.2s, color 0.2s, scale 0.15s; }
+.work-nav button:active { scale: 0.9; }
+.work-nav svg { transition: translate 0.2s; }
+.work-nav button:first-child:hover svg { translate: -3px 0; }
+.work-nav button:last-child:hover svg { translate: 3px 0; }
+.gallery-thumbs button { transition: border-color 0.2s, translate 0.2s; }
+.gallery-thumbs button:hover { translate: 0 -3px; }
+.github-repo-link .arrow-icon { transition: translate 0.2s; }
+.github-repo-link:hover .arrow-icon { translate: 3px -3px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

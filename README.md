@@ -35,7 +35,9 @@ root in `src/App.css`; the floor of the opening scene follows the same theme.
 
 The opening scene is drawn by `src/raytracer.js`, a small CPU raytracer (spheres,
 reflective floor, hard shadows, one movable light). It draws a coarse frame at
-once, then refines it. Each featured project needs one sphere in
+once, then refines it. The spheres fall into place on load and hop when selected
+(`src/motion.js`); all motion is off when the visitor asks for reduced motion.
+`public/CNAME` keeps the custom domain attached on deployment. Each featured project needs one sphere in
 `src/sceneData.js`, keyed by its id in `src/projectData.js`.
 
 - **Frontend:** React 19.1.0 ⚛️

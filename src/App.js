@@ -8,7 +8,7 @@ import Path from "./Path";
 import GitHubProjects from "./GitHubProjects";
 import CopyEmail from "./CopyEmail";
 import ThemeToggle from "./ThemeToggle";
-import { reducedMotion } from "./motion";
+import { reducedMotion, useReveal } from "./motion";
 
 const EMAIL = "ewan.schwaller@epita.fr";
 const LINKEDIN = "https://www.linkedin.com/in/ewan-schwaller-545b362b5/";
@@ -19,6 +19,8 @@ const NEW_TAB = <span className="sr-only"> (opens in a new tab)</span>;
 export default function App() {
   const [selectedId, setSelectedId] = useState(PROJECTS[0].id);
   const selected = PROJECTS.find((project) => project.id === selectedId);
+
+  useReveal();
 
   const showProject = useCallback((id) => {
     setSelectedId(id);

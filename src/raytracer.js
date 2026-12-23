@@ -160,20 +160,46 @@ export function createTracer(view, spheres, light, theme) {
 
 const toByte = (value) => (value >= 1 ? 255 : (value * 255) | 0);
 
+let buffer; // Small canvas for coarse frames.
+let coarseStep = 4; // Screen pixels per coarse sample, adapted to the speed of the device.
+
+function drawCoarse(context, trace, width, height) {
+  const start = performance.now();
+  const step = coarseStep;
+  buffer = buffer || document.createElement("canvas");
+  buffer.width = Math.ceil(width / step);
+  buffer.height = Math.ceil(height / step);
+  const small = buffer.getContext("2d");
+  const image = small.createImageData(buffer.width, buffer.height);
+  for (let y = 0, i = 0; y < buffer.height; y++) {
+    for (let x = 0; x < buffer.width; x++, i += 4) {
+      const color = trace((x + 0.5) * step, (y + 0.5) * step);
+      image.data[i] = toByte(color[0]); image.data[i + 1] = toByte(color[1]); image.data[i + 2] = toByte(color[2]); image.data[i + 3] = 255;
+    }
+  }
+  small.putImageData(image, 0, 0);
+  context.drawImage(buffer, 0, 0, buffer.width * step, buffer.height * step);
+  const spent = performance.now() - start;
+  if (spent > 28) coarseStep = Math.min(8, step + 1);
+  else if (spent < 10) coarseStep = Math.max(3, step - 1);
+}
+
 /**
  * Draws a coarse frame at once, then refines it over animation frames.
- * With coarseOnly (while the light moves) it stops after the first frame.
+ * With coarseOnly (while something moves) it stops after the first frame.
  * Returns a function that cancels the refinement.
  */
 export function renderScene(canvas, { view, spheres, light, theme, coarseOnly = false }) {
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return () => {};
   const { width, height } = view;
   if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-  const image = context.createImageData(width, height);
-  const pixels = image.data;
   const trace = createTracer(view, spheres, light, theme);
+  drawCoarse(context, trace, width, height);
+  if (coarseOnly) return () => {};
 
+  const image = context.getImageData(0, 0, width, height);
+  const pixels = image.data;
   const drawRow = (top, block) => {
     for (let left = 0; left < width; left += block) {
       const [r, g, b] = trace(left + block / 2, top + block / 2).map(toByte);
@@ -185,11 +211,6 @@ export function renderScene(canvas, { view, spheres, light, theme, coarseOnly = 
       }
     }
   };
-
-  const coarse = coarseOnly ? 4 : 6;
-  for (let y = 0; y < height; y += coarse) drawRow(y, coarse);
-  context.putImageData(image, 0, 0);
-  if (coarseOnly) return () => {};
 
   const passes = [3, 1];
   let y = 0;
