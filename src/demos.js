@@ -12,7 +12,16 @@ const SHADING = {
 };
 const windNote = (wind) => {
   if (wind <= 1) return "Within what it trained for.";
-  return wind < 2.9 ? "Stronger than anything it met in training." : "At 3 m/s with sudden gusts, the real one lost 15 craft out of 24.";
+  const lost = wind <= 1.5 ? "at up to 1.5 m/s it lost 0 craft out of 24" : wind <= 2 ? "at 2 m/s it lost 3 craft out of 24" : "at 3 m/s it lost 15 craft out of 24";
+  return `Stronger than anything it met in training. When such a wind rises at once, then reverses, ${lost}.`;
+};
+/** What the real flight is doing. Without one, for instance with reduced motion, there is nothing to say. */
+const flightStatus = ({ flight }) => {
+  if (!flight) return null;
+  if (flight.status === "loading") return "Loading the real flight. This is an animation.";
+  if (flight.status === "failed") return "The real flight could not load. This is an animation.";
+  if (flight.status === "lost") return "Lost. The next one is about to take off.";
+  return flight.held ? `The real AI is flying. In place for ${flight.held} s.` : "The real AI is flying. Finding its balance.";
 };
 
 /**
@@ -20,7 +29,7 @@ const windNote = (wind) => {
  * A demo has either a `range` or `choices`; `value`, `note` and `next` read the current values.
  */
 export const DEMOS = {
-  sareer: { key: "wind", action: "wind", label: "Raise the wind", range: { min: 0, max: 3, step: 0.1 }, value: ({ wind }) => `${wind.toFixed(1)} m/s`, note: ({ wind }) => windNote(wind) },
+  sareer: { key: "wind", action: "wind", label: "Raise the wind", range: { min: 0, max: 3, step: 0.1 }, value: ({ wind }) => `${wind.toFixed(1)} m/s`, status: flightStatus, note: ({ wind }) => windNote(wind) },
   frameseek: {
     key: "query", action: "query", label: "Ask for a scene",
     choices: [[1, "a giant robot in a city street"], [0, "a dragon in the snow"], [2, "he is scared of the robotic hand"]],

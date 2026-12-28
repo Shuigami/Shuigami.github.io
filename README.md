@@ -37,6 +37,12 @@ The map draws only while it is on screen and the tab is in front. On a slow devi
 FormaScale. Add `?fps` to the address (`shuii.net/?fps`) to read the speed. With
 reduced motion there is no tour and nothing moves unless the visitor asks for it.
 
+On its island, Sareer really flies: `src/world/flight` runs MuJoCo and the trained
+policy in a Web Worker, downloaded on landing. Every start and build first copies MuJoCo
+from `node_modules` to `public/mujoco`. When the model or the policy changes in the Sareer
+repository, bring it here with `node scripts/sync-sareer.mjs ../Sareer`, then run the
+tests: they compare our flight with a reference flight computed in Python (Node 22.7+).
+
 `src/projectData.js` is the single source for the islands, the list and the case
 studies. A new island also needs its place in `src/world/places.js`. Each island has
 an address, such as `shuii.net/#/sareer` (`src/useIsland.js`), and Back leads to the map.

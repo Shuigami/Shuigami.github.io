@@ -52,7 +52,7 @@ function release(scene, extra) {
 
 /**
  * Builds the archipelago on a canvas. Returns null when WebGL is missing.
- * Options: time, start, stills, onPick, onLabels, onNear, onSail.
+ * Options: time, start, stills, onPick, onLabels, onNear, onSail, onFlight.
  * Draws only while the canvas is on screen and the tab in front. With reduced motion, only on demand.
  */
 export function mount(canvas, opts = {}) {
@@ -100,7 +100,7 @@ export function mount(canvas, opts = {}) {
   ringG.rotateX(-PI / 2);
   Object.keys(PLACES).forEach((id, ord) => {
     const P = PLACES[id],
-      parts = { ticks, night, tex },
+      parts = { ticks, night, tex, onFlight: opts.onFlight },
       g = ISLANDS[id] ? ISLANDS[id](parts) : islet(id, parts);
     g.position.set(P.x, 0, P.z);
     scene.add(g);
@@ -319,6 +319,7 @@ export function mount(canvas, opts = {}) {
       view.ride = false;
       view.turn = 0;
       boat.release();
+      G.sareer.userData.fly(id === 'sareer' && !reduce.matches); // Loads MuJoCo the first time.
       redraw();
     },
     time(t) {
@@ -343,6 +344,7 @@ export function mount(canvas, opts = {}) {
       fps: quality.fps(),
       calls: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
+      flight: G.sareer.userData.flightCost(), // Milliseconds of physics in the last frame, in its own thread.
       levels: quality.levels(), // Resolution, shadow size, share of the points.
     }),
     destroy() {
@@ -352,6 +354,7 @@ export function mount(canvas, opts = {}) {
       io.disconnect();
       ro.disconnect();
       listeners.forEach(([target, type, f]) => target.removeEventListener(type, f));
+      G.sareer.userData.dispose();
       release(scene, tex);
       renderer.dispose();
       renderer.forceContextLoss(); // Browsers cap live contexts; do not wait for the garbage collector.

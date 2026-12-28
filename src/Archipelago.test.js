@@ -166,3 +166,26 @@ test("there is no automatic tour for visitors who asked for less motion", async 
     delete window.matchMedia;
   }
 });
+
+test("the panel tells what the real Sareer flight is doing", async () => {
+  await open();
+  fireEvent.click(button("Sareer"));
+  const report = (status, held = 0) => act(() => options().onFlight({ status, held }));
+  report("loading");
+  expect(screen.getByText(/^Loading the real flight/)).toBeInTheDocument();
+  report("flying", 12);
+  expect(screen.getByText("The real AI is flying. In place for 12 s.")).toBeInTheDocument();
+  report("lost");
+  expect(screen.getByText(/^Lost\./)).toBeInTheDocument();
+  report("failed");
+  expect(screen.getByText("The real flight could not load. This is an animation.")).toBeInTheDocument();
+});
+
+test("the wind note quotes the measures of Sareer", async () => {
+  await open();
+  fireEvent.click(button("Sareer"));
+  for (const [value, text] of [["1", /^Within what it trained for/], ["1.5", /lost 0 craft out of 24/], ["2", /at 2 m\/s it lost 3 craft out of 24/], ["3", /at 3 m\/s it lost 15 craft out of 24/]]) {
+    fireEvent.change(screen.getByRole("slider", { name: "Raise the wind" }), { target: { value } });
+    expect(screen.getByText(text)).toBeInTheDocument();
+  }
+});

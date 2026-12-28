@@ -46,7 +46,7 @@ function Stats({ world }) {
   }, [world]);
   if (!stats) return null;
   const [ratio, shadows, points] = stats.levels;
-  return <p className="map-stats">{stats.fps ? `${Math.round(stats.fps)} fps` : "Measuring"}, {stats.calls} calls, {stats.triangles} triangles, resolution ×{ratio}, shadows {shadows}, points {Math.round(points * 100)}%</p>;
+  return <p className="map-stats">{stats.fps ? `${Math.round(stats.fps)} fps` : "Measuring"}, {stats.calls} calls, {stats.triangles} triangles, resolution ×{ratio}, shadows {shadows}, points {Math.round(points * 100)}%{stats.flight > 0 && `, flight ${stats.flight.toFixed(1)} ms`}</p>;
 }
 
 /** The opening map: a playable 3D archipelago where each island is a project. */
@@ -60,6 +60,7 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
   const [near, setNear] = useState(null);
   const [sailed, setSailed] = useState(false);
   const [demo, setDemo] = useState(DEMO_START);
+  const [flight, setFlight] = useState(null); // The real Sareer flight: { status, held }.
   const [stop, setStop] = useState(-1); // Stop of the guided tour, -1 when the visitor steers.
   const touring = stop >= 0;
   const still = useReducedMotion();
@@ -91,6 +92,7 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
         onPick: (id) => latest.current.pick(id),
         onNear: setNear,
         onSail: () => setSailed(true),
+        onFlight: setFlight,
         onLabels: (...frame) => placeLabels(labels.current, latest.current.landed, ...frame),
       });
       if (current) setWorld(current);
@@ -104,6 +106,7 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
       current?.destroy();
       canvas.remove();
       setWorld(null);
+      setFlight(null);
     };
   }, []);
 
@@ -210,7 +213,7 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
       </div>}
     </>}
     {SHOW_STATS && world && <Stats world={world} />}
-    {landed && <IslandPanel island={islandById(landed)} values={demo} onClose={() => pick(null)} onNext={nextIsland}
+    {landed && <IslandPanel island={islandById(landed)} values={{ ...demo, flight }} onClose={() => pick(null)} onNext={nextIsland}
       onPlay={world && ((value) => { endTour(); play(landed, value); })} />}
   </section>;
 }

@@ -13,6 +13,7 @@ function Demo({ demo, values, onPlay }) {
       {demo.choices.map(([value, name]) => <button type="button" key={name} aria-pressed={value === current} onClick={() => onPlay(value)}>{name}</button>)}
     </div>}
     {demo.button && <div className="demo-choices"><button type="button" onClick={() => onPlay()}>{demo.button}</button></div>}
+    {demo.status?.(values) && <p className="demo-status">{demo.status(values)}</p>}
     <p id={note} className="demo-note" aria-live="polite">{demo.note(values)}</p>
   </div>;
 }

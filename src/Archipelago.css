@@ -73,6 +73,7 @@
 .demo-choices button { min-height: 44px; padding: 0 16px; border: 2px solid var(--deep); border-radius: 12px; background: none; font-size: 16px; font-weight: 600; text-align: left; }
 .demo-choices button:hover { background: #fff; }
 .demo-choices button[aria-pressed="true"] { background: var(--deep); color: #fff; }
+.demo-status { margin-top: 4px; font-weight: 600; }
 .demo-note { margin-top: 10px; font-size: 16px; line-height: 1.4; }
 
 @media (max-width: 1100px) {

@@ -4,6 +4,7 @@
   "homepage": "https://shuigami.github.io/",
   "private": true,
   "dependencies": {
+    "@mujoco/mujoco": "4.2.0",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
@@ -17,7 +18,9 @@
   "scripts": {
     "predeploy": "npm run build",
     "deploy": "gh-pages -d build",
+    "prestart": "node scripts/copy-mujoco.mjs",
     "start": "react-scripts start",
+    "prebuild": "node scripts/copy-mujoco.mjs",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"

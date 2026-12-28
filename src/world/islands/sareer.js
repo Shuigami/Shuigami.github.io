@@ -1,8 +1,36 @@
 import * as THREE from 'three';
 import { Bag, PI, rng } from '../kit';
+import { createPilot } from '../flight/pilot';
 import { PLACES } from '../places';
 
-export default function sareer({ ticks }) {
+const SCALE = 6; // Units of the map per metre: the real craft spans 1 m.
+const HOVER = [0.2, 3.7, 0]; // The point it holds, high enough above the dunes for a craft in trouble.
+const HEADING = -0.55; // The wind of the island blows along x: this is where it comes from for the craft.
+const TAKEOVER = 1; // Seconds to pass from the animation to the real flight, or from a lost craft to the next.
+const UP = new THREE.Vector3(0, 1, 0),
+  SPAN = new THREE.Vector3(0, 0, 1);
+
+/* From MuJoCo (x forward, y left, z up) to the island. `wings` go left then right, from the front one. */
+function toIsland({ position: [x, y, z], quaternion: [w, i, j, k], wings }) {
+  const heading = new THREE.Quaternion().setFromAxisAngle(UP, HEADING);
+  return {
+    position: new THREE.Vector3(x, z, -y).multiplyScalar(SCALE).applyQuaternion(heading).add(new THREE.Vector3(...HOVER)),
+    turn: heading.multiply(new THREE.Quaternion(i, k, -j, w)),
+    wings: Array.from({ length: 8 }, (_, n) =>
+      new THREE.Quaternion()
+        .setFromAxisAngle(UP, (n % 2 ? 1 : -1) * wings[2 * n])
+        .multiply(new THREE.Quaternion().setFromAxisAngle(SPAN, wings[2 * n + 1])),
+    ),
+  };
+}
+const blend = (a, b, k) => ({
+  position: a.position.clone().lerp(b.position, k),
+  turn: a.turn.clone().slerp(b.turn, k),
+  wings: a.wings.map((q, n) => q.clone().slerp(b.wings[n], k)),
+});
+const smooth = (k) => k * k * (3 - 2 * k);
+
+export default function sareer({ ticks, onFlight }) {
   const g = new THREE.Group(),
     P = PLACES.sareer,
     r = rng(4);
@@ -55,10 +83,9 @@ export default function sareer({ ticks }) {
   o.add(h.mesh());
   const wings = [];
   [0.62, 0.22, -0.18, -0.58].forEach((x, i) =>
-    [1, -1].forEach((s) => {
+    [-1, 1].forEach((s) => {
       const p = new THREE.Group();
       p.position.set(x, 0.26, s * 0.22);
-      p.rotation.y = s * (0.42 - i * 0.3);
       const w = new Bag();
       w.box([0, 0, s * 1.35], [0.24, 0.025, 2.6], '#f4ead8');
       w.box([0.09, 0.015, s * 1.35], [0.05, 0.05, 2.7], '#39332f');
@@ -69,7 +96,7 @@ export default function sareer({ ticks }) {
     }),
   );
   o.scale.setScalar(1.12);
-  o.rotation.y = -0.55;
+  o.rotation.y = HEADING;
   g.add(o);
   let wind = 0,
     dir = 0,
@@ -85,12 +112,49 @@ export default function sareer({ ticks }) {
   );
   sand.frustumCulled = false;
   g.add(sand);
+  const pilot = createPilot(onFlight);
+  let near = false, // Somebody landed here: only then does the real one fly.
+    real = 0, // From the animation (0) to the real flight (1).
+    fresh = 1, // From the end of the last flight (0) to the current one (1).
+    number = 0,
+    last = null,
+    shown = null;
+  g.userData.fly = (on) => {
+    near = on;
+    if (on) pilot.start();
+  };
+  g.userData.flightCost = () => (near ? pilot.cost() : 0);
+  g.userData.dispose = pilot.destroy;
+  /* The sand under a point, or the sea around the island. */
+  const ground = (x, z) => (Math.abs(x) < P.w / 2 && Math.abs(z) < P.d / 2 ? Math.max(0, H(x, z)) : -1);
+  function fly(dt) {
+    const pose = near ? pilot.frame(dt, [wind, -HEADING]) : null;
+    if (pose && pose.number !== number) {
+      if (number && real === 1) {
+        last = shown;
+        fresh = 0;
+      }
+      number = pose.number;
+    }
+    if (pose) shown = toIsland(pose);
+    if (!shown) return;
+    real = Math.max(0, Math.min(1, real + (pose ? dt : -dt) / TAKEOVER));
+    fresh = Math.min(1, fresh + dt / TAKEOVER);
+    if (!real) return;
+    let now = shown;
+    if (fresh < 1) now = blend(last, shown, smooth(fresh));
+    now.position.y = Math.max(now.position.y, ground(now.position.x, now.position.z) + 0.75);
+    now = blend({ position: o.position, turn: o.quaternion, wings: wings.map(([p]) => p.quaternion) }, now, smooth(real));
+    o.position.copy(now.position);
+    o.quaternion.copy(now.turn);
+    wings.forEach(([p], n) => p.quaternion.copy(now.wings[n]));
+  }
   g.userData.act = {
     wind: (v) => {
       wind = v;
     },
   };
-  ticks.push((t) => {
+  ticks.push((t, dt) => {
     W += (wind - W) * 0.05;
     const q = W * W * 0.035;
     sand.material.opacity = Math.min(0.8, W * 0.5);
@@ -107,12 +171,12 @@ export default function sareer({ ticks }) {
     }
     o.position.set(
       0.2 + Math.sin(t * 0.7) * 0.22 + W * 0.28 + Math.sin(t * 5.3) * q,
-      2.75 + Math.sin(t * 1.3) * 0.16 + Math.sin(t * 7.1) * q * 0.6,
+      HOVER[1] + Math.sin(t * 1.3) * 0.16 + Math.sin(t * 7.1) * q * 0.6,
       Math.cos(t * 0.55) * 0.25 + Math.cos(t * 4.4) * q,
     );
-    o.rotation.x = Math.sin(t * 0.9) * 0.05;
-    o.rotation.z = 0.05 + Math.sin(t * 1.1) * 0.04 - W * 0.13 + Math.sin(t * 6.2) * q * 0.5;
-    wings.forEach(([p, s, i]) => (p.rotation.x = -s * (0.16 + Math.sin(t * 17 + i * 1.2) * 0.34)));
+    o.rotation.set(Math.sin(t * 0.9) * 0.05, HEADING, 0.05 + Math.sin(t * 1.1) * 0.04 - W * 0.13 + Math.sin(t * 6.2) * q * 0.5);
+    wings.forEach(([p, s, i]) => p.rotation.set(-s * (0.16 + Math.sin(t * 17 + i * 1.2) * 0.34), s * (0.42 - i * 0.3), 0));
+    fly(dt);
   });
   return g;
 }
