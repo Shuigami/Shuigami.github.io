@@ -73,7 +73,7 @@ test("an unknown address shows the map", async () => {
 
 test.each(PROJECTS.map((project) => [project.title, project]))("the list tells about %s and unfolds its case study", async (title, project) => {
   await open();
-  expect(list().getByRole("link", { name: `Land on ${title}` })).toHaveAttribute("href", `#/${project.id}`);
+  expect(list().getByRole("link", { name: `Land on ${labelOf(project)}` })).toHaveAttribute("href", `#/${project.id}`);
   expect(list().getByText(project.pitch)).toBeInTheDocument();
   const toggle = list().queryByRole("button", { name: `${title} case study` });
   if (!project.objective) {

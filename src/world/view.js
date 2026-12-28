@@ -26,6 +26,11 @@ export function createLight(scene, night) {
   return {
     sea,
     shore,
+    shadows(size) {
+      sun.shadow.mapSize.set(size, size);
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+    },
     set(tod) {
       sun.color = mix('#fffaf0', '#ffc27d', '#8fb0ff', tod);
       sun.intensity = tod < 0.5 ? 3.1 : 3.1 - (tod - 0.5) * 4.2;
@@ -47,6 +52,7 @@ export function createCamera(renderer, canvas, lead) {
     v = new THREE.Vector3();
   let W = 0,
     H = 0,
+    ratio = 1,
     cur = null;
   const wide = () => W > 860;
   const home = () => ({
@@ -89,23 +95,31 @@ export function createCamera(renderer, canvas, lead) {
         oy: wide() ? 0 : 0.2,
       };
     },
+    /* Resolution, in canvas pixels per CSS pixel. */
+    sharpness(r) {
+      ratio = r;
+      renderer.setPixelRatio(r);
+    },
+    /* Turns around the map or the island. */
+    rotate(to) {
+      view.turn = Math.max(-0.7, Math.min(0.7, to));
+    },
     /* Arrive at once instead of flying there. */
     jump() {
       cur = null;
     },
-    /* Follows the canvas size. Returns whether there is something to draw on, calls `changed` on a new size. */
-    fit(changed) {
+    /* Follows the canvas size. Returns whether there is something to draw on. */
+    fit() {
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h) return false;
       if (w !== W || h !== H) {
         W = w;
         H = h;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setPixelRatio(ratio);
         renderer.setSize(w, h, false);
         cam.aspect = w / h;
         view.jump();
-        changed?.();
       }
       return true;
     },

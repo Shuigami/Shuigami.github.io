@@ -1,8 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 export function reducedMotion() {
   return typeof window === "undefined" || Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 }
+
+function watchMotion(changed) {
+  const query = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  query?.addEventListener?.("change", changed);
+  return () => query?.removeEventListener?.("change", changed);
+}
+export const useReducedMotion = () => useSyncExternalStore(watchMotion, reducedMotion);
 
 const REVEALED = ".page-section h2, .crafts > article, .stops > li, .github-projects, .cv-list > li";
 

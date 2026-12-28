@@ -10,6 +10,7 @@ export const islandHref = (id) => PREFIX + id;
 
 const { history } = window;
 const onIsland = () => Boolean(history.state?.island);
+let leaving = false; // Going back takes a moment: a second click must not go back twice.
 const mapUrl = () => window.location.pathname + window.location.search;
 
 /** Puts the map right below the island in the history, so that Back always leads to the map. */
@@ -24,6 +25,7 @@ export function useIsland() {
 
   useEffect(() => {
     const sync = () => {
+      leaving = false;
       const id = fromHash();
       if (id && !onIsland()) enter(id); // Arrived by a link.
       setLanded(id);
@@ -43,7 +45,9 @@ export function useIsland() {
     setLanded(id);
   }, []);
   const leave = useCallback(() => {
-    if (fromHash()) history.back();
+    if (!fromHash() || leaving) return;
+    leaving = true;
+    history.back();
   }, []);
 
   return { landed, land, leave };

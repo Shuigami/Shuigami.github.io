@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Bag, PI } from './kit';
 import { PLACES } from './places';
 import { createBoat } from './boat';
+import { createQuality } from './quality';
 import { createCamera, createLight } from './view';
 import adp from './islands/adp';
 import formascale from './islands/formascale';
@@ -52,6 +53,7 @@ function release(scene, extra) {
 /**
  * Builds the archipelago on a canvas. Returns null when WebGL is missing.
  * Options: time, start, stills, onPick, onLabels, onNear, onSail.
+ * Draws only while the canvas is on screen and the tab in front. With reduced motion, only on demand.
  */
 export function mount(canvas, opts = {}) {
   let renderer;
@@ -73,8 +75,7 @@ export function mount(canvas, opts = {}) {
     hit = [],
     G = {},
     lift = {};
-  let dirty = true,
-    raf = 0,
+  let raf = 0,
     dead = false,
     visible = true;
 
@@ -86,7 +87,7 @@ export function mount(canvas, opts = {}) {
         t.colorSpace = THREE.SRGBColorSpace;
         tex[i]?.dispose();
         tex[i] = t;
-        dirty = true;
+        settle();
       });
     });
   load(opts.stills || []);
@@ -162,9 +163,23 @@ export function mount(canvas, opts = {}) {
     view = createCamera(renderer, canvas, G.raceforesight.userData.lead);
   light.set(opts.time ?? 0.22);
 
+  const sharpest = Math.min(window.devicePixelRatio || 1, 1.75);
+  view.sharpness(sharpest);
+  const quality = createQuality([
+    { values: [sharpest, 1.25, 1, 0.75].filter((r, i) => !i || r < sharpest), set: view.sharpness },
+    { values: [2048, 1024, 512], set: light.shadows },
+    { values: [1, 0.6, 0.35], set: G.formascale.userData.detail },
+  ]);
+
+  const awake = () => !dead && visible && !document.hidden;
   const redraw = () => {
-    dirty = true;
+    if (!raf && awake()) raf = requestAnimationFrame(loop);
   };
+  /* Shows the outcome of a change. Without motion, the islands go straight to where they were easing. */
+  function settle() {
+    if (reduce.matches) for (let i = 0; i < 90; i++) ticks.forEach((f) => f(clock.t, 1 / 30));
+    redraw();
+  }
   function advance(dt) {
     ticks.forEach((f) => f(clock.t, dt));
     gulls(clock.t, !view.focus);
@@ -179,21 +194,37 @@ export function mount(canvas, opts = {}) {
     if (opts.onLabels) view.labels(lift, opts.onLabels);
   }
   function loop(now) {
-    if (dead) return;
-    raf = requestAnimationFrame(loop);
-    const dt = Math.min(0.05, (now - clock.last) / 1000 || 0);
-    clock.last = now;
-    if (!visible || !view.fit(redraw)) return;
-    if (reduce.matches && !dirty) return;
-    if (!reduce.matches) clock.t += dt;
-    dirty = false;
+    raf = 0;
+    if (!awake()) return;
+    const gap = clock.last ? (now - clock.last) / 1000 : 0,
+      dt = Math.min(0.05, gap),
+      still = reduce.matches && !boat.steered();
+    clock.last = still ? 0 : now;
+    if (!view.fit()) return;
+    if (!reduce.matches) {
+      clock.t += dt;
+      if (gap) quality.frame(gap);
+    }
     draw(dt);
+    if (!still) redraw();
+  }
+  /* Off screen or behind another tab, the loop stops for good until this wakes it up. */
+  function wake() {
+    if (!awake()) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    clock.last = 0;
+    quality.pause();
+    redraw();
   }
   const io = new IntersectionObserver((e) => {
-    visible = e[0].isIntersecting;
-    dirty = true;
+    visible = e[e.length - 1].isIntersecting;
+    wake();
   });
   io.observe(canvas);
+  const ro = new ResizeObserver(redraw);
+  ro.observe(canvas);
 
   const ray = new THREE.Raycaster(),
     pick = (e) => {
@@ -207,14 +238,14 @@ export function mount(canvas, opts = {}) {
     };
   let d = null;
   const down = (e) => {
-      d = { x: e.clientX, m: 0, a: view.turn };
+      d = { x: e.clientX, y: e.clientY, m: 0, a: view.turn };
     },
     move = (e) => {
       if (d) {
         const dx = e.clientX - d.x;
-        d.m = Math.max(d.m, Math.abs(dx));
-        view.turn = Math.max(-0.7, Math.min(0.7, d.a - dx * 0.004));
-        dirty = true;
+        d.m = Math.max(d.m, Math.hypot(dx, e.clientY - d.y));
+        view.rotate(d.a - dx * 0.004);
+        redraw();
       } else if (e.target === canvas) canvas.style.cursor = pick(e) ? 'pointer' : 'grab';
     },
     up = (e) => {
@@ -225,7 +256,9 @@ export function mount(canvas, opts = {}) {
           const h = ray.intersectObject(light.sea)[0];
           if (h) {
             const q = boat.go(Math.max(-26, Math.min(27, h.point.x)), Math.max(-19, Math.min(26, h.point.z)));
-            if (q) boat.mark(q);
+            if (q && !reduce.matches) boat.mark(q);
+            if (reduce.matches) boat.arrive(clock.t);
+            redraw();
             opts.onSail?.();
           }
         } else opts.onPick?.(null);
@@ -236,8 +269,14 @@ export function mount(canvas, opts = {}) {
       d = null;
     },
     keydown = (e) => {
-      if (e.key.startsWith('Arrow') && !view.focus) {
+      const side = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (side && (view.focus || e.shiftKey)) {
+        view.rotate(view.turn + side * 0.1);
+        redraw();
+        e.preventDefault();
+      } else if (e.key.startsWith('Arrow') && !view.focus) {
         boat.steer(e.key);
+        redraw();
         e.preventDefault();
       } else if (e.key === 'Enter' && boat.near()) opts.onPick?.(boat.near());
       else if (e.key === 'Escape' && view.focus) opts.onPick?.(null);
@@ -252,16 +291,18 @@ export function mount(canvas, opts = {}) {
     [window, 'pointermove', move],
     [window, 'pointerup', up],
     [window, 'pointercancel', cancel],
+    [document, 'visibilitychange', wake],
+    [reduce, 'change', wake],
   ];
   listeners.forEach(([target, type, f]) => target.addEventListener(type, f));
-  raf = requestAnimationFrame(loop);
+  settle();
 
   return {
     load,
     act(id, k, v) {
       if (id === 'raceforesight' && k === 'ride') view.ride = v;
       else G[id].userData.act?.[k]?.(v);
-      dirty = true;
+      settle();
     },
     show(ids) {
       for (const id in lift) {
@@ -271,17 +312,18 @@ export function mount(canvas, opts = {}) {
           lift[id].wait = Math.random() * 0.25;
         }
       }
-      dirty = true;
+      redraw();
     },
     focus(id) {
       view.focus = id;
       view.ride = false;
       view.turn = 0;
-      dirty = true;
+      boat.release();
+      redraw();
     },
     time(t) {
       light.set(t);
-      dirty = true;
+      redraw();
     },
     /* For tests and captures: advance by some seconds, then draw one frame. */
     step(sec) {
@@ -289,18 +331,26 @@ export function mount(canvas, opts = {}) {
         clock.t += 1 / 30;
         advance(1 / 30);
       }
-      view.fit(redraw);
+      view.fit();
       view.jump();
       draw(1e-6);
     },
     go(x, z) {
       boat.go(x, z);
     },
+    /* What the page reports with ?fps in its address. */
+    stats: () => ({
+      fps: quality.fps(),
+      calls: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
+      levels: quality.levels(), // Resolution, shadow size, share of the points.
+    }),
     destroy() {
       if (dead) return;
       dead = true;
       cancelAnimationFrame(raf);
       io.disconnect();
+      ro.disconnect();
       listeners.forEach(([target, type, f]) => target.removeEventListener(type, f));
       release(scene, tex);
       renderer.dispose();

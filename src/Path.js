@@ -4,7 +4,7 @@ function Stop({ year, title, length, summary, details }) {
   return <li>
     {year && <strong className="stop-year">{year}</strong>}
     <div>
-      <h4>{title}{length && `, ${length}`}</h4>
+      <h3>{title}{length && `, ${length}`}</h3>
       <p className="soft">{summary}</p>
       {details.length > 0 && <details><summary>More<span className="sr-only"> about {title}</span></summary><ul>{details.map((detail) => <li key={detail}>{detail}</li>)}</ul></details>}
     </div>
@@ -18,7 +18,7 @@ export default function Path() {
       <div>
         <h2 id="path-title">Three internships at Groupe ADP</h2>
         {list(JOBS)}
-        <h3>And two first looks before that</h3>
+        <h3 className="path-before">And two first looks before that</h3>
         {list(EARLIER_JOBS)}
       </div>
       <div>

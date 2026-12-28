@@ -32,6 +32,11 @@ The opening map lives in `src/world` (Three.js) and is loaded on demand by
 `src/Archipelago.js`; `public/world/poster.jpg` stands in until then, and stays when
 WebGL is missing. `src/demos.js` holds the demo of each island and the guided tour.
 
+The map draws only while it is on screen and the tab is in front. On a slow device
+`src/world/quality.js` lowers the resolution, then the shadows, then the points of
+FormaScale. Add `?fps` to the address (`shuii.net/?fps`) to read the speed. With
+reduced motion there is no tour and nothing moves unless the visitor asks for it.
+
 `src/projectData.js` is the single source for the islands, the list and the case
 studies. A new island also needs its place in `src/world/places.js`. Each island has
 an address, such as `shuii.net/#/sareer` (`src/useIsland.js`), and Back leads to the map.

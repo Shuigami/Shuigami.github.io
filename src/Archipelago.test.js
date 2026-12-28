@@ -128,3 +128,41 @@ describe("the guided tour", () => {
     expect(screen.getByRole("article", { name: "FrameSeek" })).toBeInTheDocument();
   });
 });
+
+test("the focus goes into the card, then back to the island", async () => {
+  await open();
+  button("Vulu").focus();
+  fireEvent.click(button("Vulu"));
+  expect(screen.getByRole("article", { name: "Vulu" })).toHaveFocus();
+  fireEvent.click(button("Next island"));
+  expect(screen.getByRole("article", { name: "FormaScale" })).toHaveFocus();
+  fireEvent.keyDown(button("Next island"), { key: "Escape" });
+  expect(button("FormaScale")).toHaveFocus();
+});
+
+test("the tour keeps the focus on its button, then hands it to the card", async () => {
+  await open();
+  fireEvent.click(button(/^Show me around/));
+  expect(button("Let me steer")).toHaveFocus();
+  fireEvent.click(button("Let me steer"));
+  expect(screen.getByRole("article", { name: "Groupe ADP" })).toHaveFocus();
+});
+
+test("a label that hides passes the focus to the map", async () => {
+  await open();
+  button("Sareer").focus();
+  const points = Object.fromEntries(ISLANDS.map(({ id }) => [id, [-50, 400]]));
+  options().onLabels(points, 1440, 900, Object.fromEntries(ISLANDS.map(({ id }) => [id, { to: 0, y: 0 }])));
+  expect(screen.getByRole("application")).toHaveFocus();
+});
+
+test("there is no automatic tour for visitors who asked for less motion", async () => {
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  try {
+    await open();
+    expect(screen.queryByRole("button", { name: /^Show me around/ })).not.toBeInTheDocument();
+    expect(button("Vulu")).toBeInTheDocument();
+  } finally {
+    delete window.matchMedia;
+  }
+});

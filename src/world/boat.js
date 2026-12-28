@@ -143,6 +143,18 @@ export function createBoat({ scene, lift, reduce, onNear }) {
   return {
     step,
     near: () => B.near,
+    steered: () => Object.keys(B.keys).length > 0,
+    /* Reaches the end of the course at once, for visitors who asked for less motion. */
+    arrive(t) {
+      const q = B.path[B.path.length - 1];
+      if (!q) return;
+      B.x = q.x;
+      B.z = q.z;
+      B.sp = 0;
+      B.path = [];
+      buoy.visible = false;
+      step(t, 0);
+    },
     /* Takes the helm: arrow keys, or a course to a point of the sea. Returns the end of the course. */
     steer(key) {
       B.used = true;

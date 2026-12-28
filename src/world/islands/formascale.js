@@ -92,7 +92,11 @@ export default function formascale({ ticks }) {
   ring.add(camL);
   g.add(ring);
   let want = 1,
-    have = 1;
+    have = 1,
+    detail = 1; // Share of the points drawn, lowered on slow devices.
+  g.userData.detail = (v) => {
+    detail = v;
+  };
   g.userData.act = {
     photos: (v) => {
       want = v / 49;
@@ -101,7 +105,7 @@ export default function formascale({ ticks }) {
   ticks.push((t) => {
     cloud.rotation.y = t * 0.22;
     have += (want - have) * 0.12;
-    pg.setDrawRange(0, Math.round(N * Math.pow(have, 1.3)));
+    pg.setDrawRange(0, Math.round(N * detail * Math.pow(have, 1.3)));
     camL.geometry.setDrawRange(0, Math.round(have * 49) * 16);
   });
   return g;

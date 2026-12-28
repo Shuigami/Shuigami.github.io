@@ -9,7 +9,7 @@ function Row({ project, onLand }) {
   const link = project.demo || project.github;
   return <li className={`list-row is-${size}`}>
     <div className="list-line">
-      <h3><IslandLink id={id} onLand={onLand} aria-label={`Land on ${title}`}>{labelOf(project)}</IslandLink></h3>
+      <h3><IslandLink id={id} onLand={onLand} aria-label={`Land on ${labelOf(project)}`}>{labelOf(project)}</IslandLink></h3>
       <div><p>{pitch}</p><p className="soft list-proof">{/^[a-z]/.test(proof) && <strong>{result} </strong>}{proof}</p></div>
       <p className="soft">{technologies.slice(0, 5).join(", ")}</p>
       <div className="list-end">

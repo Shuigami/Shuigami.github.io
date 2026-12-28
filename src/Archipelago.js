@@ -2,6 +2,7 @@ import "./Archipelago.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMOS, DEMO_START, TOUR, TOUR_TICKS } from "./demos";
 import IslandPanel from "./IslandPanel";
+import { useReducedMotion } from "./motion";
 import { CRAFTS, ISLANDS, islandById, islandsOf, labelOf } from "./projectData";
 
 const START_TIME = 22; // Per cent of the way from noon to night.
@@ -9,7 +10,7 @@ const STILLS = ["still-0-sintel", "still-1-robot", "still-2-hand", "still-3"].ma
 const CANVAS = {
   tabindex: "0",
   role: "application",
-  "aria-label": "A sea with fourteen small islands, one for each project. Arrow keys sail the boat, Enter lands on the nearest island, Escape goes back to the map.",
+  "aria-label": "A sea with fourteen small islands, one for each project. Arrow keys sail the boat, Shift and arrow keys turn the view, Enter lands on the nearest island, Escape goes back to the map.",
 };
 
 /** Moves the labels over their islands. Runs on every frame, so it writes to the DOM and not to the React state. */
@@ -24,12 +25,28 @@ function placeLabels(labels, landed, points, width, height, lift) {
     const crowded = id !== landed && (landed ? small || !wide || x > width - 560 : small && !wide);
     const outside = x < 20 || x > width - 12 || y < (wide || landed ? 96 : 400) || y > height - 30;
     const hidden = sunk || crowded || outside;
+    // A hidden button cannot keep the focus: the map takes it, where the keys still work.
+    if (hidden && label === document.activeElement) label.closest(".archipelago").querySelector("canvas")?.focus({ preventScroll: true });
     label.style.visibility = hidden ? "hidden" : "visible";
     if (hidden) continue;
     const half = label.offsetWidth / 2;
     const left = Math.max(8, Math.min(width - 2 * half - 8, x - half));
     label.style.transform = `translate(${left.toFixed(1)}px, ${(y - label.offsetHeight).toFixed(1)}px)`;
   }
+}
+
+const SHOW_STATS = /[?&]fps\b/.test(window.location.search);
+
+/** Speed of the 3D world, to measure a device: add ?fps to the address. */
+function Stats({ world }) {
+  const [stats, setStats] = useState(null);
+  useEffect(() => {
+    const timer = setInterval(() => setStats(world.stats()), 500);
+    return () => clearInterval(timer);
+  }, [world]);
+  if (!stats) return null;
+  const [ratio, shadows, points] = stats.levels;
+  return <p className="map-stats">{stats.fps ? `${Math.round(stats.fps)} fps` : "Measuring"}, {stats.calls} calls, {stats.triangles} triangles, resolution ×{ratio}, shadows {shadows}, points {Math.round(points * 100)}%</p>;
 }
 
 /** The opening map: a playable 3D archipelago where each island is a project. */
@@ -45,6 +62,9 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
   const [demo, setDemo] = useState(DEMO_START);
   const [stop, setStop] = useState(-1); // Stop of the guided tour, -1 when the visitor steers.
   const touring = stop >= 0;
+  const still = useReducedMotion();
+  const steer = useRef(null);
+  const left = useRef(null); // The island the visitor comes from.
 
   const endTour = () => setStop(-1);
   const pick = (id) => {
@@ -92,6 +112,24 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
     setDemo((values) => ({ ...values, ride: false })); // A new view starts from above.
     if (!landed) endTour();
   }, [world, landed]);
+  // Focus follows the visitor: into the card, then back to the island on the map. The tour keeps it on its own button.
+  useEffect(() => {
+    if (touring) steer.current?.focus({ preventScroll: true });
+    else if (landed) {
+      const panel = document.getElementById("panel");
+      if (!panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+    } else if (left.current && (!document.activeElement || document.activeElement === document.body)) {
+      const label = labels.current[left.current];
+      if (label) label.style.visibility = "visible"; // Until the next frame decides.
+      label?.focus({ preventScroll: true });
+    }
+    left.current = landed;
+  }, [landed, touring]);
+  const escape = (event) => {
+    // The canvas has its own Escape.
+    if (event.key === "Escape" && landed && event.target.tagName !== "CANVAS") pick(null);
+  };
+
   // An island opened by its address stays up, even if the filter would sink it.
   const shown = landed && !islandsOf(craft).some(({ id }) => id === landed) ? "all" : craft;
   useEffect(() => { world?.show(shown === "all" ? null : islandsOf(shown).map(({ id }) => id)); }, [world, shown]);
@@ -137,7 +175,7 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
   if (near) hint = `You reached ${labelOf(islandById(near))}. Click it to land, or press Enter.`;
   else if (sailed) hint = "Pick any island, or keep sailing.";
 
-  return <section id="home" className={`archipelago${landed ? " is-landed" : ""}`} aria-label="Map of projects">
+  return <section id="home" className={`archipelago${landed ? " is-landed" : ""}`} aria-label="Map of projects" onKeyDown={escape}>
     <img className={`map-poster${world ? " is-replaced" : ""}`} src="world/poster.jpg" alt="Fourteen small islands on a calm sea, one for each project" />
     <div className="map-canvas" ref={holder} />
     {children}
@@ -162,15 +200,16 @@ export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, c
         <input type="range" min="0" max="100" value={time} onChange={(event) => setTime(Number(event.target.value))} aria-label="Time of day" />
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
       </label>
-      {!landed && <button type="button" className="map-tour map-start" onClick={startTour}>
+      {!landed && !still && <button type="button" className="map-tour map-start" onClick={startTour}>
         <svg viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1l14 8L1 17z" /></svg>Show me around, one minute
       </button>}
       {touring && <div className="map-tour map-stop">
-        <span>Stop {stop + 1} of {TOUR.length}</span>
+        <span role="status">Stop {stop + 1} of {TOUR.length}<span className="sr-only">: {islandById(TOUR[stop].id).title}</span></span>
         <span className="map-progress" aria-hidden="true"><span key={stop} ref={bar} /></span>
-        <button type="button" onClick={endTour}>Let me steer</button>
+        <button type="button" ref={steer} onClick={endTour}>Let me steer</button>
       </div>}
     </>}
+    {SHOW_STATS && world && <Stats world={world} />}
     {landed && <IslandPanel island={islandById(landed)} values={demo} onClose={() => pick(null)} onNext={nextIsland}
       onPlay={world && ((value) => { endTour(); play(landed, value); })} />}
   </section>;

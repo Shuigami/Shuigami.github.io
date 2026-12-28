@@ -21,7 +21,7 @@ function Demo({ demo, values, onPlay }) {
 export default function IslandPanel({ island, values, onPlay, onClose, onNext }) {
   const demo = onPlay && DEMOS[island.id];
   const href = island.demo || island.github;
-  return <article className="panel" key={island.id} aria-labelledby="panel-title">
+  return <article className="panel" id="panel" tabIndex="-1" key={island.id} aria-labelledby="panel-title">
     <div className="panel-head">
       <h2 id="panel-title">{island.title}</h2>
       <button type="button" className="panel-close" onClick={onClose} aria-label="Back to the map">
