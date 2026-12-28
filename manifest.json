@@ -1,7 +1,7 @@
 {
   "short_name": "Ewan Schwaller",
-  "name": "Ewan Schwaller - Portfolio",
-  "description": "Software Engineering Student at EPITA - Portfolio showcasing projects and skills",
+  "name": "Ewan Schwaller, AI, 3D and software engineer",
+  "description": "Ewan Schwaller trains models, writes rendering engines and ships the apps around them. A playable 3D map where every island is a project.",
   "icons": [
     {
       "src": "favicon.ico",
@@ -36,6 +36,6 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#22364f",
-  "background_color": "#22364f"
+  "theme_color": "#1c7378",
+  "background_color": "#1c7378"
 }
