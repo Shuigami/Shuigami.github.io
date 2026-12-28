@@ -12,7 +12,7 @@ export const PROJECTS = [
     pitch: "An AI that taught itself to fly an ornithopter, by trial and error.",
     proof: "exam flights held by the deployed policy. Over three training runs, it ties with a classic PID controller.",
     technologies: ["MuJoCo", "PPO", "ONNX", "WebAssembly", "Three.js"],
-    demo: "https://sareer.shuii.net",
+    github: "https://github.com/Shuigami/Sareer", demo: "https://sareer.shuii.net",
   },
   {
     id: "frameseek", title: "FrameSeek", category: "Machine learning & search", context: "Personal project",
@@ -238,6 +238,9 @@ const sized = (size) => PROJECTS.filter((project) => project.size === size);
 
 /** Every island of the map, in the order visitors browse them. */
 export const ISLANDS = [...sized("large"), ADP, ...sized("small")];
+/** The repository of a project with a demo but no case study, which would link to it otherwise. */
+export const codeOf = ({ demo, github, objective }) => (demo && !objective ? github : undefined);
+
 export const labelOf = ({ label, title }) => label || title;
 export const islandById = (id) => ISLANDS.find((island) => island.id === id);
 

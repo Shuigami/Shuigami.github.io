@@ -1,11 +1,12 @@
 import { useState } from "react";
 import IslandLink from "./IslandLink";
-import { PROJECTS, labelOf } from "./projectData";
+import { PROJECTS, codeOf, labelOf } from "./projectData";
 import Work from "./Work";
 
 function Row({ project, onLand }) {
   const [open, setOpen] = useState(false);
   const { id, size, title, pitch, proof, result, role, technologies, objective } = project;
+  const code = codeOf(project);
   const link = project.demo || project.github;
   return <li className={`list-row is-${size}`}>
     <div className="list-line">
@@ -17,6 +18,7 @@ function Row({ project, onLand }) {
         {objective
           ? <button type="button" aria-expanded={open} aria-controls={`case-${id}`} aria-label={`${title} case study`} onClick={() => setOpen(!open)}>Case study</button>
           : <a href={link} target="_blank" rel="noopener noreferrer">{project.cta}<span className="sr-only"> of {title} (opens in a new tab)</span></a>}
+        {code && <a href={code} target="_blank" rel="noopener noreferrer">Read the code<span className="sr-only"> of {title} (opens in a new tab)</span></a>}
       </div>
     </div>
     {open && <Work project={project} id={`case-${id}`} />}

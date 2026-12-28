@@ -61,7 +61,7 @@
 .panel-stack { margin-top: 18px; font-size: 17px; font-weight: 500; }
 .panel-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .panel-links > * { display: flex; align-items: center; min-height: 48px; padding: 0 22px; border: 2px solid var(--deep); border-radius: 24px; background: none; font-weight: 600; text-decoration: none; }
-.panel-links a { background: var(--deep); color: #fff; }
+.panel-links a:not(.is-outline) { background: var(--deep); color: #fff; }
 .panel-links > :hover { border-color: var(--brick); background: var(--brick); color: #fff; }
 
 .map-stats { position: absolute; left: 0; bottom: 0; padding: 4px 12px; background: var(--deep); font-size: 14px; pointer-events: none; }
