@@ -1,0 +1,46 @@
+.archipelago { --deep: #0c2b36; position: relative; height: clamp(800px, 100svh, 900px); overflow: hidden; background: #1c7378; color: #fff; }
+.archipelago :focus-visible { outline-color: var(--lamp); }
+.map-poster, .map-canvas, .map-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-poster { z-index: 1; object-fit: cover; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; }
+.map-poster.is-replaced { opacity: 0; visibility: hidden; }
+.map-canvas canvas { display: block; cursor: grab; touch-action: pan-y; }
+.map-canvas canvas:focus-visible { outline-offset: -6px; }
+.archipelago > :not(.map-poster, .map-canvas) { z-index: 2; }
+
+.archipelago .top-bar { max-width: none; padding-inline: 48px; }
+.archipelago .top-bar a:hover, .archipelago .theme-toggle:hover { color: var(--lamp); }
+.is-landed .top-bar :is(.place, nav) { border-radius: 30px; background: var(--deep); }
+.is-landed .top-bar .place { padding-inline: 20px; }
+.is-landed .top-bar nav { padding-inline: 24px; }
+
+.map-lead { position: absolute; left: 0; top: 104px; max-width: 560px; padding-inline: 48px; pointer-events: none; }
+.map-lead h1 { font-size: clamp(50px, 6.6vw, 96px); font-weight: 700; line-height: 0.9; letter-spacing: -0.035em; }
+.map-lead h1 span { display: block; }
+.map-lead p { max-width: 17.5em; min-height: 5.4em; margin-top: 20px; font-size: 21px; line-height: 1.35; }
+.map-crafts { display: flex; flex-wrap: wrap; gap: 8px; max-width: 330px; margin-top: 18px; }
+.map-crafts button { min-height: 44px; padding: 0 18px; border: 2px solid #fff; border-radius: 22px; background: none; font-size: 17px; font-weight: 600; pointer-events: auto; }
+.map-crafts button[aria-pressed="true"] { background: #fff; color: var(--deep); }
+.map-hint { position: absolute; left: 48px; bottom: 104px; max-width: 17em; pointer-events: none; }
+
+.map-labels button { position: absolute; left: 0; top: 0; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: #fff; color: var(--deep); font-size: 16px; font-weight: 600; white-space: nowrap; visibility: hidden; transition: background-color 0.2s; }
+.map-labels .is-small { min-height: 32px; padding: 0 12px; background: #0c3a45; color: #fff; font-size: 14px; }
+.map-labels button:is(:hover, .is-near, [aria-pressed="true"]) { background: var(--lamp); color: var(--deep); }
+
+.map-time { position: absolute; left: 48px; bottom: 40px; display: flex; align-items: center; gap: 14px; border-radius: 22px; }
+.is-landed .map-time { padding-inline: 20px; background: var(--deep); }
+.map-time svg { width: 24px; height: 24px; }
+.map-time input { width: 200px; height: 44px; accent-color: var(--lamp); cursor: pointer; }
+.map-back { position: absolute; right: 48px; bottom: 40px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: #fff; color: var(--deep); font-weight: 600; }
+.map-back:hover { background: var(--lamp); }
+
+@media (max-width: 860px) {
+  .map-hint, .map-time { display: none; }
+  .archipelago .top-bar { padding-inline: 20px; }
+  .is-landed .top-bar nav { gap: 0 11px; padding-inline: 14px; }
+  .map-lead { top: 120px; padding-inline: 20px; }
+  .map-lead p { min-height: 0; margin-top: 12px; font-size: 18px; }
+  .map-crafts { max-width: none; }
+  .map-crafts button { padding: 0 11px; font-size: 15px; }
+  .map-labels button { min-height: 36px; padding: 0 10px; font-size: 13px; }
+  .map-back { right: 50%; translate: 50% 0; }
+}

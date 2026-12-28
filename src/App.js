@@ -1,7 +1,7 @@
 import "./App.css";
 import { useCallback, useState } from "react";
 import { PROJECTS } from "./projectData";
-import Scene from "./Scene";
+import Archipelago from "./Archipelago";
 import Work from "./Work";
 import Skills from "./Skills";
 import Path from "./Path";
@@ -27,10 +27,15 @@ export default function App() {
     document.getElementById("work")?.scrollIntoView?.({ behavior: reducedMotion() ? "auto" : "smooth" });
   }, []);
 
+  // Landing on an island also opens its case study below the map, when it has one.
+  const openIsland = useCallback((id) => {
+    if (PROJECTS.some((project) => project.id === id)) setSelectedId(id);
+  }, []);
+
   return <div className="App">
     <a className="skip-link" href="#main">Skip to content</a>
     <main id="main">
-      <Scene selectedId={selectedId} onSelect={setSelectedId}>
+      <Archipelago onLand={openIsland}>
         <header className="container top-bar">
           <span className="place">Paris, France</span>
           <nav aria-label="Main navigation">
@@ -42,12 +47,7 @@ export default function App() {
             <ThemeToggle />
           </nav>
         </header>
-        <div className="container intro">
-          <h1 id="hero-title"><span>Ewan</span>{" "}<span>Schwaller</span></h1>
-          <p>Final-year engineering intern in AI and computer vision. From images and models to working applications.</p>
-          <p className="intro-pick">Each sphere is a project. Pick one to open it.</p>
-        </div>
-      </Scene>
+      </Archipelago>
       <Work project={selected} onSelect={setSelectedId} />
       <Skills onSelect={showProject} />
       <Path />
