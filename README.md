@@ -10,13 +10,13 @@
 
 Welcome to my personal portfolio website! This project represents my skills, projects, and experiences as a passionate software engineering student. The website features a clean, modern design with smooth animations and mobile responsiveness.
 
-**🌐 Live Demo:** [shuigami.github.io](https://shuigami.github.io/)
+**🌐 Live Demo:** [shuii.net](https://shuii.net/)
 
 ## ✨ Features
 
 - 🎨 **Modern Design** - Clean, professional UI with smooth animations
-- 🔮 **Ray-traced Scene** - One sphere per project, with a light visitors can drag
-- 🌓 **Two Color Themes** - Light and Dark, using a persistent navigation toggle
+- 🏝️ **Playable 3D Archipelago** - One island per project, with a boat, demos and a guided tour
+- 🌓 **Day and Night** - A slider moves the sun over the map
 - 📱 **Fully Responsive** - Optimized for all devices and screen sizes
 - 🌊 **Smooth Scrolling** - Seamless navigation between sections
 - 🎯 **Interactive Elements** - Hover effects and dynamic content
@@ -28,17 +28,17 @@ Welcome to my personal portfolio website! This project represents my skills, pro
 
 ## 🛠️ Tech Stack
 
-The initial theme follows the browser preference. A visitor's choice is saved in
-`localStorage` (`portfolio-theme`), synchronized across tabs and applied before
-React starts through `public/theme-init.js`. Palette tokens live on the document
-root in `src/App.css`; the floor of the opening scene follows the same theme.
+The opening map lives in `src/world` (Three.js) and is loaded on demand by
+`src/Archipelago.js`; `public/world/poster.jpg` stands in until then, and stays when
+WebGL is missing. `src/demos.js` holds the demo of each island and the guided tour.
 
-The opening scene is drawn by `src/raytracer.js`, a small CPU raytracer (spheres,
-reflective floor, hard shadows, one movable light). It draws a coarse frame at
-once, then refines it. The spheres fall into place on load and hop when selected
-(`src/motion.js`); all motion is off when the visitor asks for reduced motion.
-`public/CNAME` keeps the custom domain attached on deployment. Each featured project needs one sphere in
-`src/sceneData.js`, keyed by its id in `src/projectData.js`.
+`src/projectData.js` is the single source for the islands, the list and the case
+studies. A new island also needs its place in `src/world/places.js`. Each island has
+an address, such as `shuii.net/#/sareer` (`src/useIsland.js`), and Back leads to the map.
+
+`public/CNAME` keeps the custom domain attached on deployment. The CVs in `public/cv`
+are exported from Canva; `public/cv.pdf` is the French AI one, kept for older links. The cinema stills come from Tears of Steel and Sintel,
+© Blender Foundation, CC BY 3.0.
 
 - **Frontend:** React 19.1.0 ⚛️
 - **Styling:** CSS3 with modern features 🎨
@@ -48,12 +48,12 @@ once, then refines it. The spheres fall into place on load and hop when selected
 
 ## 🎪 Sections
 
-1. **🔮 Scene** - Introduction, with one sphere per project
-2. **🚀 Work** - Images and case study of the selected project
-3. **⚡ Skills** - Six domains of practice, linked to concrete examples
-4. **🎓 Path** - Profile, experience and education
-5. **📦 GitHub** - Public repositories, loaded from the GitHub API
-6. **📞 Contact** - Ways to reach out
+1. **🏝️ Map** - Introduction, with one island per project
+2. **🚀 List** - The same projects as a list, with unfolding case studies
+3. **📦 GitHub** - Public repositories, loaded from the GitHub API
+4. **⚡ Skills** - Three crafts, linked to their islands and concrete examples
+5. **🎓 Path** - Internships and education
+6. **📞 Contact** - Email, CVs by role, and profile links
 
 ## 🚀 Getting Started
 
@@ -109,11 +109,13 @@ once, then refines it. The spheres fall into place on load and hop when selected
 
 ```
 src/
-├── App.js          # Page structure, introduction and contact
-├── Scene.js        # Opening scene and its controls
-├── raytracer.js    # Scene rendering
-├── Work.js         # Selected project
-├── *Data.js        # Projects, skills, path and spheres
+├── App.js          # Page structure
+├── Archipelago.js  # Opening map, its controls and the guided tour
+├── IslandPanel.js  # Card and demo of an island
+├── world/          # The 3D world (Three.js)
+├── ProjectList.js  # Projects as a list
+├── Work.js         # Case study
+├── *Data.js        # Projects and islands, skills, path
 ├── App.css         # Styling for all components
 ├── App.test.js     # Component tests
 ├── index.js        # React entry point
@@ -162,7 +164,7 @@ Feel free to contribute to this project! Here's how:
 ## 📧 Contact
 
 **Ewan Schwaller**
-- 🌐 Website: [shuigami.github.io](https://shuigami.github.io/)
+- 🌐 Website: [shuii.net](https://shuii.net/)
 - 📧 Email: [Contact form on website](https://shuigami.github.io/#contact)
 - 🎓 Student at EPITA
 

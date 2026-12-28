@@ -1,7 +1,8 @@
 import "./Archipelago.css";
-import { useEffect, useRef, useState } from "react";
-import { CRAFTS, ISLANDS } from "./islandData";
-import { PLACES } from "./world/places";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { DEMOS, DEMO_START, TOUR, TOUR_TICKS } from "./demos";
+import IslandPanel from "./IslandPanel";
+import { CRAFTS, ISLANDS, islandById, islandsOf, labelOf } from "./projectData";
 
 const START_TIME = 22; // Per cent of the way from noon to night.
 const STILLS = ["still-0-sintel", "still-1-robot", "still-2-hand", "still-3"].map((name) => `world/${name}.jpg`);
@@ -10,16 +11,15 @@ const CANVAS = {
   role: "application",
   "aria-label": "A sea with fourteen small islands, one for each project. Arrow keys sail the boat, Enter lands on the nearest island, Escape goes back to the map.",
 };
-const nameOf = (id) => ISLANDS.find((island) => island.id === id).name;
 
 /** Moves the labels over their islands. Runs on every frame, so it writes to the DOM and not to the React state. */
 function placeLabels(labels, landed, points, width, height, lift) {
   const wide = width > 860;
-  for (const { id } of ISLANDS) {
+  for (const { id, size } of ISLANDS) {
     const label = labels[id];
     if (!label) continue;
     const [x, y] = points[id];
-    const { small } = PLACES[id];
+    const small = size === "small";
     const sunk = lift[id].to < 0 || lift[id].y < -0.5;
     const crowded = id !== landed && (landed ? small || !wide || x > width - 560 : small && !wide);
     const outside = x < 20 || x > width - 12 || y < (wide || landed ? 96 : 400) || y > height - 30;
@@ -33,17 +33,28 @@ function placeLabels(labels, landed, points, width, height, lift) {
 }
 
 /** The opening map: a playable 3D archipelago where each island is a project. */
-export default function Archipelago({ onLand, children }) {
+export default function Archipelago({ landed, onLand, onLeave, craft, onCraft, children }) {
   const holder = useRef(null);
   const labels = useRef({});
-  const landedNow = useRef(null); // `landed`, for the drawing loop.
+  const bar = useRef(null);
   const [world, setWorld] = useState(null);
   const [failed, setFailed] = useState(false); // No WebGL, or the 3D code did not load: the poster stays.
-  const [landed, setLanded] = useState(null);
-  const [craft, setCraft] = useState("all");
   const [time, setTime] = useState(START_TIME);
   const [near, setNear] = useState(null);
   const [sailed, setSailed] = useState(false);
+  const [demo, setDemo] = useState(DEMO_START);
+  const [stop, setStop] = useState(-1); // Stop of the guided tour, -1 when the visitor steers.
+  const touring = stop >= 0;
+
+  const endTour = () => setStop(-1);
+  const pick = (id) => {
+    endTour();
+    if (id) onLand(id);
+    else onLeave();
+  };
+  // For the drawing loop and the tour, which outlive a render.
+  const latest = useRef({});
+  useEffect(() => { latest.current = { landed, pick, onLand, onLeave }; });
 
   // The 3D code comes after the text. Each run gets its own canvas: a destroyed WebGL context cannot be reused.
   useEffect(() => {
@@ -57,10 +68,10 @@ export default function Archipelago({ onLand, children }) {
       current = mount(canvas, {
         time: START_TIME / 100,
         stills: STILLS,
-        onPick: setLanded,
+        onPick: (id) => latest.current.pick(id),
         onNear: setNear,
         onSail: () => setSailed(true),
-        onLabels: (...frame) => placeLabels(labels.current, landedNow.current, ...frame),
+        onLabels: (...frame) => placeLabels(labels.current, latest.current.landed, ...frame),
       });
       if (current) setWorld(current);
       else throw new Error("WebGL is not available");
@@ -77,37 +88,73 @@ export default function Archipelago({ onLand, children }) {
   }, []);
 
   useEffect(() => {
-    landedNow.current = landed;
     world?.focus(landed);
-    if (landed) onLand?.(landed);
-  }, [world, landed, onLand]);
-  useEffect(() => {
-    world?.show(craft === "all" ? null : ISLANDS.filter(({ crafts }) => crafts.includes(craft)).map(({ id }) => id));
-  }, [world, craft]);
+    setDemo((values) => ({ ...values, ride: false })); // A new view starts from above.
+    if (!landed) endTour();
+  }, [world, landed]);
+  // An island opened by its address stays up, even if the filter would sink it.
+  const shown = landed && !islandsOf(craft).some(({ id }) => id === landed) ? "all" : craft;
+  useEffect(() => { world?.show(shown === "all" ? null : islandsOf(shown).map(({ id }) => id)); }, [world, shown]);
   useEffect(() => { world?.time(time / 100); }, [world, time]);
 
+  const play = useCallback((id, value) => {
+    const { key, action, next } = DEMOS[id];
+    setDemo((values) => ({ ...values, [key]: next ? next(values) : value }));
+    world?.act(id, action, value);
+  }, [world]);
+
+  const startTour = () => {
+    onCraft("all");
+    onLand(TOUR[0].id);
+    setStop(0);
+  };
+  useEffect(() => {
+    if (!touring) return undefined;
+    let tick = 0;
+    const timer = setInterval(() => {
+      tick += 1;
+      if (tick > TOUR_TICKS) {
+        if (stop + 1 < TOUR.length) {
+          latest.current.onLand(TOUR[stop + 1].id);
+          setStop(stop + 1);
+        } else latest.current.onLeave();
+        clearInterval(timer);
+        return;
+      }
+      if (bar.current) bar.current.style.width = `${(tick / TOUR_TICKS) * 100}%`;
+      const value = TOUR[stop].play(tick);
+      if (value !== undefined) play(TOUR[stop].id, value);
+    }, 100);
+    return () => clearInterval(timer);
+  }, [touring, stop, play]);
+
+  const nextIsland = () => {
+    const order = islandsOf(shown);
+    pick(order[(order.findIndex(({ id }) => id === landed) + 1) % order.length].id);
+  };
+
   let hint = "Click the sea to sail the boat there. Pick an island to land.";
-  if (near) hint = `You reached ${nameOf(near)}. Click it to land, or press Enter.`;
+  if (near) hint = `You reached ${labelOf(islandById(near))}. Click it to land, or press Enter.`;
   else if (sailed) hint = "Pick any island, or keep sailing.";
 
   return <section id="home" className={`archipelago${landed ? " is-landed" : ""}`} aria-label="Map of projects">
     <img className={`map-poster${world ? " is-replaced" : ""}`} src="world/poster.jpg" alt="Fourteen small islands on a calm sea, one for each project" />
     <div className="map-canvas" ref={holder} />
     {children}
-    {!landed && <div className="map-lead">
+    <div className="map-lead" hidden={Boolean(landed)}>
       <h1><span>Ewan</span>{" "}<span>Schwaller</span></h1>
       <p>{CRAFTS.find(({ id }) => id === craft).pitch}</p>
       {!failed && <div className="map-crafts" role="group" aria-label="Show the islands for one skill">
-        {CRAFTS.map(({ id, name }) => <button type="button" key={id} aria-pressed={id === craft} onClick={() => setCraft(id)}>{name}</button>)}
+        {CRAFTS.map(({ id, name }) => <button type="button" key={id} aria-pressed={id === craft} onClick={() => onCraft(id)}>{name}</button>)}
       </div>}
-    </div>}
+    </div>
     {!failed && <>
       {!landed && <p className="map-hint" aria-live="polite">{hint}</p>}
       <ul className="map-labels" aria-label="Islands">
-        {ISLANDS.map(({ id, name }) => <li key={id}>
-          <button type="button" ref={(label) => { labels.current[id] = label; }} aria-pressed={id === landed}
-            className={[PLACES[id].small && "is-small", id === near && "is-near"].filter(Boolean).join(" ") || undefined}
-            onClick={() => setLanded(id)}>{name}</button>
+        {ISLANDS.map((island) => <li key={island.id}>
+          <button type="button" ref={(label) => { labels.current[island.id] = label; }} aria-pressed={island.id === landed}
+            className={[island.size === "small" && "is-small", island.id === near && "is-near"].filter(Boolean).join(" ") || undefined}
+            onClick={() => pick(island.id)}>{labelOf(island)}</button>
         </li>)}
       </ul>
       <label className="map-time">
@@ -115,7 +162,16 @@ export default function Archipelago({ onLand, children }) {
         <input type="range" min="0" max="100" value={time} onChange={(event) => setTime(Number(event.target.value))} aria-label="Time of day" />
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
       </label>
-      {landed && <button type="button" className="map-back" onClick={() => setLanded(null)}>Back to the map</button>}
+      {!landed && <button type="button" className="map-tour map-start" onClick={startTour}>
+        <svg viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1l14 8L1 17z" /></svg>Show me around, one minute
+      </button>}
+      {touring && <div className="map-tour map-stop">
+        <span>Stop {stop + 1} of {TOUR.length}</span>
+        <span className="map-progress" aria-hidden="true"><span key={stop} ref={bar} /></span>
+        <button type="button" onClick={endTour}>Let me steer</button>
+      </div>}
     </>}
+    {landed && <IslandPanel island={islandById(landed)} values={demo} onClose={() => pick(null)} onNext={nextIsland}
+      onPlay={world && ((value) => { endTour(); play(landed, value); })} />}
   </section>;
 }

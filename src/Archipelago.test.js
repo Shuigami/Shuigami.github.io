@@ -1,29 +1,30 @@
-import { StrictMode } from "react";
+import { StrictMode, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import Archipelago from "./Archipelago";
-import { ISLANDS } from "./islandData";
-import { PLACES } from "./world/places";
+import { ISLANDS } from "./projectData";
 import { mount } from "./world";
 
 jest.mock("./world", () => ({ mount: jest.fn() }));
 
 let world;
 beforeEach(() => {
-  world = { focus: jest.fn(), show: jest.fn(), time: jest.fn(), destroy: jest.fn() };
+  world = { focus: jest.fn(), show: jest.fn(), time: jest.fn(), act: jest.fn(), destroy: jest.fn() };
   mount.mockReset().mockImplementation(() => world);
 });
 
-const open = async (ui = <Archipelago />) => {
+/** Stands for App, without the address. */
+function Map() {
+  const [landed, setLanded] = useState(null);
+  const [craft, setCraft] = useState("all");
+  return <Archipelago landed={landed} onLand={setLanded} onLeave={() => setLanded(null)} craft={craft} onCraft={setCraft} />;
+}
+const open = async (ui = <Map />) => {
   let view;
   await act(async () => { view = render(ui); });
   return view;
 };
 const button = (name) => screen.getByRole("button", { name });
 const options = () => mount.mock.calls[0][1];
-
-test("every island of the world has a label", () => {
-  expect(ISLANDS.map(({ id }) => id).sort()).toEqual(Object.keys(PLACES).sort());
-});
 
 test("the filters raise the islands of one craft", async () => {
   await open();
@@ -36,11 +37,9 @@ test("the filters raise the islands of one craft", async () => {
 });
 
 test("a label or the 3D scene lands on an island, then goes back to the map", async () => {
-  const onLand = jest.fn();
-  await open(<Archipelago onLand={onLand} />);
+  await open();
   fireEvent.click(button("Vulu"));
   expect(world.focus).toHaveBeenLastCalledWith("vulu");
-  expect(onLand).toHaveBeenLastCalledWith("vulu");
   fireEvent.click(button("Back to the map"));
   expect(world.focus).toHaveBeenLastCalledWith(null);
   act(() => options().onPick("sareer"));
@@ -71,18 +70,61 @@ test("labels move without a React render and hide with their island", async () =
 });
 
 test("strict mode mounts one world, and unmounting destroys it", async () => {
-  const { unmount } = await open(<StrictMode><Archipelago /></StrictMode>);
+  const { unmount } = await open(<StrictMode><Map /></StrictMode>);
   expect(mount).toHaveBeenCalledTimes(1);
   expect(world.destroy).not.toHaveBeenCalled();
   unmount();
   expect(world.destroy).toHaveBeenCalledTimes(1);
 });
 
-test("without WebGL the poster stays and the map controls go", async () => {
-  mount.mockImplementation(() => null);
+test("each demo drives its island", async () => {
   await open();
-  expect(screen.getByRole("img", { name: /^Fourteen small islands/ })).not.toHaveClass("is-replaced");
-  expect(screen.getByRole("heading", { level: 1, name: "Ewan Schwaller" })).toBeInTheDocument();
-  expect(screen.queryByRole("slider")).not.toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Vulu" })).not.toBeInTheDocument();
+  const play = (island, control, ...call) => {
+    fireEvent.click(button(island));
+    fireEvent.click(button(control));
+    expect(world.act).toHaveBeenLastCalledWith(...call);
+    fireEvent.click(button("Back to the map"));
+  };
+  play("FrameSeek", "a dragon in the snow", "frameseek", "query", 0);
+  play("Rasterizer", "Phong", "rasterizer", "mode", "phong");
+  play("RaceForesight", "Behind the leader", "raceforesight", "ride", true);
+  play("Vulu", "Add one to my library", "vulu", "add", undefined);
+  play("Groupe ADP", "2024", "adp", "takeoff", "2024");
+  for (const [island, label, value, text] of [["Sareer", "Raise the wind", "3", "3.0 m/s"], ["FormaScale", "Add photos", "12", "12 of 49"]]) {
+    fireEvent.click(button(island));
+    fireEvent.change(screen.getByRole("slider", { name: label }), { target: { value } });
+    expect(screen.getByText(text)).toBeInTheDocument();
+    fireEvent.click(button("Back to the map"));
+  }
+  fireEvent.click(button("RaceForesight")); // The world leaves the ride when the view changes.
+  expect(button("From above")).toHaveAttribute("aria-pressed", "true");
+});
+
+describe("the guided tour", () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const wait = (seconds) => act(() => { jest.advanceTimersByTime(seconds * 1000); });
+
+  test("visits seven islands, plays their demos and returns to the map", async () => {
+    await open();
+    fireEvent.click(button(/^Show me around/));
+    for (const [index, name] of ["Groupe ADP", "FrameSeek", "RaceForesight", "Vulu", "Rasterizer", "FormaScale", "Sareer"].entries()) {
+      expect(screen.getByText(`Stop ${index + 1} of 7`)).toBeInTheDocument();
+      expect(screen.getByRole("article", { name })).toBeInTheDocument();
+      wait(8.1);
+    }
+    expect(new Set(world.act.mock.calls.map(([id]) => id)).size).toBe(7);
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    expect(button(/^Show me around/)).toBeInTheDocument();
+  });
+
+  test("stops as soon as the visitor steers", async () => {
+    await open();
+    fireEvent.click(button(/^Show me around/));
+    wait(8.1);
+    fireEvent.click(button("a dragon in the snow"));
+    expect(screen.queryByText(/^Stop/)).not.toBeInTheDocument();
+    wait(20);
+    expect(screen.getByRole("article", { name: "FrameSeek" })).toBeInTheDocument();
+  });
 });

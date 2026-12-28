@@ -1,91 +1,146 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { existsSync } from "fs";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "./App";
-import { ISLANDS } from "./islandData";
-import { PROJECTS } from "./projectData";
-import { SKILL_AREAS } from "./profileData";
+import { DEVELOPMENT_TOOLKIT, SKILL_AREAS } from "./profileData";
+import { EARLIER_JOBS, JOBS, STUDIES } from "./journeyData";
+import { ISLANDS, PROJECTS, labelOf } from "./projectData";
+import { PLACES } from "./world/places";
+import { mount } from "./world";
 
-jest.mock("./world", () => ({ mount: () => ({ focus() {}, show() {}, time() {}, destroy() {} }) }));
+jest.mock("./world", () => ({ mount: jest.fn() }));
 jest.mock("./GitHubProjects", () => () => <div>GitHub project browser</div>);
 
+let world;
+beforeEach(() => {
+  world = { focus: jest.fn(), show: jest.fn(), time: jest.fn(), act: jest.fn(), destroy: jest.fn() };
+  mount.mockReset().mockImplementation(() => world);
+  window.history.replaceState(null, "", "/");
+});
+
 const open = () => act(async () => { render(<App />); }); // Lets the map load.
-const labels = () => within(screen.getByRole("list", { name: "Islands" }));
-const island = (id) => labels().getByRole("button", { name: ISLANDS.find((one) => one.id === id).name });
-const work = (title) => within(screen.getByRole("region", { name: title }));
+const map = () => within(screen.getByRole("region", { name: "Map of projects" }));
+const list = () => within(screen.getByRole("region", { name: /as a list$/ }));
+const panel = (name) => screen.findByRole("article", { name });
+const noPanel = () => waitFor(() => expect(map().queryByRole("article")).not.toBeInTheDocument());
+
+test("the interface and the 3D world agree on the islands and their size", () => {
+  expect(ISLANDS.map(({ id }) => id).sort()).toEqual(Object.keys(PLACES).sort());
+  for (const { id, size } of ISLANDS) expect([id, size]).toEqual([id, PLACES[id].small ? "small" : "large"]);
+});
 
 test("introduces the author and links every section", async () => {
   await open();
   expect(screen.getByRole("heading", { level: 1, name: "Ewan Schwaller" })).toBeInTheDocument();
   const nav = within(screen.getByRole("navigation", { name: "Main navigation" }));
-  for (const [label, id] of [["Work", "work"], ["Skills", "skills"], ["Path", "path"], ["Contact", "contact"]]) {
+  for (const [label, id] of [["All projects", "list"], ["Skills", "skills"], ["Path", "path"], ["Contact", "contact"], ["Get my CV", "cv"]]) {
     expect(nav.getByRole("link", { name: label })).toHaveAttribute("href", `#${id}`);
     // eslint-disable-next-line testing-library/no-node-access -- the anchor target must exist
     expect(document.getElementById(id)).toBeInTheDocument();
   }
-  expect(nav.getByRole("link", { name: /^CV/ })).toHaveAttribute("href", "cv.pdf");
-  expect(nav.getByRole("switch", { name: "Light theme" })).toBeInTheDocument();
 });
 
-test.each(PROJECTS.map((project) => [project.title, project]))("landing on %s shows its full case study", async (title, project) => {
+test.each(ISLANDS.map((island) => [island.title, island]))("landing on %s shows its card and its address", async (title, island) => {
   await open();
-  fireEvent.click(island(project.id));
-  expect(island(project.id)).toHaveAttribute("aria-pressed", "true");
-  const region = work(title);
-  for (const text of [project.summary, project.context, project.objective, project.outcome, ...project.approach]) expect(region.getByText(text)).toBeInTheDocument();
-  if (project.resultNote) expect(region.getByText(project.resultNote)).toBeInTheDocument();
-  expect(region.getByRole("link", { name: /^View the code/ })).toHaveAttribute("href", project.github);
-  const page = region.queryByRole("link", { name: /^Open the project page/ });
-  expect(page?.getAttribute("href")).toBe(project.demo);
+  fireEvent.click(map().getByRole("button", { name: labelOf(island) }));
+  const card = within(await panel(title));
+  expect(window.location.hash).toBe(`#/${island.id}`);
+  for (const text of [island.pitch, island.proof, island.result].filter(Boolean)) expect(card.getByText(text)).toBeInTheDocument();
+  expect(card.getByRole("link")).toHaveAttribute("href", island.demo || island.github);
+});
+
+test("Back leads to the map, from any island and from a direct link", async () => {
+  window.history.replaceState(null, "", "/#/sareer");
+  await open();
+  await panel("Sareer");
+  fireEvent.click(screen.getByRole("button", { name: "Next island" }));
+  await panel("FrameSeek");
+  act(() => window.history.back());
+  await noPanel();
+  expect(window.location.hash).toBe("");
+  expect(world.focus).toHaveBeenLastCalledWith(null);
+  act(() => window.history.forward());
+  await panel("FrameSeek");
+  fireEvent.click(screen.getByRole("button", { name: "Back to the map" }));
+  await noPanel();
+  expect(window.location.hash).toBe("");
+});
+
+test("an unknown address shows the map", async () => {
+  window.history.replaceState(null, "", "/#/atlantis");
+  await open();
+  await noPanel();
+});
+
+test.each(PROJECTS.map((project) => [project.title, project]))("the list tells about %s and unfolds its case study", async (title, project) => {
+  await open();
+  expect(list().getByRole("link", { name: `Land on ${title}` })).toHaveAttribute("href", `#/${project.id}`);
+  expect(list().getByText(project.pitch)).toBeInTheDocument();
+  const toggle = list().queryByRole("button", { name: `${title} case study` });
+  if (!project.objective) {
+    expect(toggle).not.toBeInTheDocument();
+    expect(list().getByRole("link", { name: new RegExp(`of ${title} \\(opens`) })).toHaveAttribute("href", project.demo || project.github);
+    return;
+  }
+  fireEvent.click(toggle);
+  const study = within(list().getByRole("region", { name: `${title} case study` }));
+  for (const text of [project.summary, project.context, project.objective, project.outcome, project.resultNote, ...project.approach].filter(Boolean)) expect(study.getByText(text)).toBeInTheDocument();
+  expect(study.getByRole("link", { name: /^View the code/ })).toHaveAttribute("href", project.github);
   const captures = project.gallery.filter(({ src }) => src);
-  if (captures.length) expect(region.getByRole("img", { name: captures[0].title })).toHaveAttribute("src", captures[0].src);
-  else expect(region.getByText("Screenshots coming soon")).toBeInTheDocument();
+  for (const { src, title: name } of captures.slice(1)) {
+    fireEvent.click(study.getByRole("button", { name: `Show ${name}` }));
+    expect(study.getByRole("img", { name })).toHaveAttribute("src", src);
+  }
+  fireEvent.click(toggle);
+  expect(list().queryByRole("region")).not.toBeInTheDocument();
 });
 
-test("the gallery changes image and restarts at the cover for another project", async () => {
+test("the list lands on an island, even one that the filter had sunk", async () => {
   await open();
-  fireEvent.click(island("rasterizer"));
-  fireEvent.click(work("Rasterizer").getByRole("button", { name: "Show Solar system" }));
-  expect(work("Rasterizer").getByRole("img", { name: "Solar system" })).toHaveAttribute("src", "rasterizer/solar-system.jpg");
-  fireEvent.click(island("raytracer"));
-  expect(work("Raytracer").getByRole("img", { name: "Four reflective spheres" })).toBeInTheDocument();
+  fireEvent.click(map().getByRole("button", { name: "AI" }));
+  expect(world.show.mock.lastCall[0]).not.toContain("vulu");
+  fireEvent.click(list().getByRole("link", { name: "Land on Vulu" }));
+  await panel("Vulu");
+  expect(world.show).toHaveBeenLastCalledWith(null);
 });
 
-test("the arrows browse the projects and loop", async () => {
+test("skills raise their islands and keep every area", async () => {
   await open();
-  const browse = within(screen.getByRole("navigation", { name: "Browse projects" }));
-  const next = browse.getByRole("button", { name: /^Next project/ });
-  fireEvent.click(next);
-  expect(screen.getByRole("region", { name: PROJECTS[1].title })).toBeInTheDocument();
-  expect(browse.getByText(`2 / ${PROJECTS.length}`)).toBeInTheDocument();
-  expect(browse.getByRole("button", { name: /^Next project/ })).toBe(next); // Same button, so focus stays on it.
-  fireEvent.click(browse.getByRole("button", { name: /^Previous project/ }));
-  fireEvent.click(browse.getByRole("button", { name: /^Previous project/ }));
-  expect(screen.getByRole("region", { name: PROJECTS[PROJECTS.length - 1].title })).toBeInTheDocument();
+  const skills = within(screen.getByRole("region", { name: /^Three crafts/ }));
+  for (const { title, description } of SKILL_AREAS) {
+    expect(skills.getByText(title)).toBeInTheDocument();
+    expect(skills.getByText(description)).toBeInTheDocument();
+  }
+  expect(skills.getByText(new RegExp(DEVELOPMENT_TOOLKIT.join(", ")))).toBeInTheDocument();
+  fireEvent.click(within(skills.getByRole("article", { name: "3D and rendering" })).getByRole("button", { name: "See these islands" }));
+  expect(map().getByRole("button", { name: "3D" })).toHaveAttribute("aria-pressed", "true");
+  expect(skills.getByText(/^DCGAN/)).toHaveAttribute("href", "https://github.com/Shuigami/DCGAN");
 });
 
-test("skills lead to the projects that used them", async () => {
+test("the path keeps every stop, without claiming completed degrees", async () => {
   await open();
-  const skills = within(screen.getByRole("region", { name: "What I work with" }));
-  expect(skills.getAllByRole("article")).toHaveLength(SKILL_AREAS.length);
-  fireEvent.click(within(skills.getByRole("article", { name: "Cloud & media pipelines" })).getByRole("button", { name: "VideoFlow" }));
-  expect(screen.getByRole("region", { name: "VideoFlow" })).toBeInTheDocument();
-  expect(skills.getByRole("link", { name: /^DCGAN/ })).toHaveAttribute("href", "https://github.com/Shuigami/DCGAN");
+  const path = screen.getByRole("region", { name: "Three internships at Groupe ADP" });
+  expect(path).toHaveTextContent("I'm completing my final-year internship to validate both degrees");
+  for (const { summary, details } of [...JOBS, ...EARLIER_JOBS, ...STUDIES]) for (const text of [summary, ...details]) expect(within(path).getByText(text)).toBeInTheDocument();
 });
 
-test("the path merges work and study without claiming completed degrees", async () => {
+test("the contact section offers email, profiles, CVs and credits", async () => {
   await open();
-  expect(screen.getByRole("region", { name: "Two degrees, one subject" })).toHaveTextContent("I'm completing my final-year internship to validate both");
-  const stops = within(screen.getByRole("list", { name: "Experience and education" })).getAllByRole("heading", { level: 3 }).map((stop) => stop.textContent);
-  expect(stops).toHaveLength(7);
-  expect(stops[0]).toMatch(/^Master's/);
-  expect(stops[6]).toBe("Information Systems Observer");
-});
-
-test("the contact section offers email, copy, profiles and the CV", async () => {
-  await open();
-  const contact = within(screen.getByRole("region", { name: "Working on something visual?" }));
-  expect(contact.getByRole("link", { name: "ewan.schwaller@epita.fr" })).toHaveAttribute("href", "mailto:ewan.schwaller@epita.fr");
+  const contact = within(screen.getByRole("region", { name: "There is room for your island." }));
+  expect(contact.getByRole("link", { name: "ewanschwaller@gmail.com" })).toHaveAttribute("href", "mailto:ewanschwaller@gmail.com");
   expect(contact.getByRole("button", { name: "Copy email" })).toBeInTheDocument();
-  expect(contact.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute("href", "https://www.linkedin.com/in/ewan-schwaller-545b362b5/");
-  expect(contact.getByRole("link", { name: /GitHub/ })).toHaveAttribute("href", "https://github.com/Shuigami");
-  expect(contact.getByRole("link", { name: /CV \(PDF\)/ })).toHaveAttribute("href", "cv.pdf");
+  const cvs = contact.getAllByRole("link", { name: /CV in (English|French)/ }).map((link) => link.getAttribute("href"));
+  expect(cvs).toHaveLength(8);
+  expect(cvs.filter((href) => !existsSync(`public/${href}`))).toEqual([]);
+  expect(contact.getByText(/CC BY 3\.0.*unofficial fan project/)).toBeInTheDocument();
+});
+
+test("without WebGL everything is still readable", async () => {
+  mount.mockImplementation(() => null);
+  await open();
+  expect(screen.getByRole("img", { name: /^Fourteen small islands/ })).not.toHaveClass("is-replaced");
+  expect(map().queryByRole("button")).not.toBeInTheDocument();
+  fireEvent.click(list().getByRole("link", { name: "Land on Sareer" }));
+  const card = within(await panel("Sareer"));
+  expect(card.getByText("200/200")).toBeInTheDocument();
+  expect(card.queryByRole("slider")).not.toBeInTheDocument(); // Nothing to act on.
 });

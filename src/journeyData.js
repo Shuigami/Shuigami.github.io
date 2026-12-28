@@ -1,100 +1,63 @@
-const experiences = [
-    {
-      company: "ADP - Groupe ADP",
-      position: "Web Development Intern",
-      duration: "September 2024 - January 2025",
-      description: [
-        "Developed a monitoring web application for the Extime marketplace using Blazor (frontend) and ASP.NET Core (backend).",
-        "Enabled real-time visualization of order workflows to support operational teams in identifying and resolving issues efficiently.",
-        "Participated in an agile environment with daily stand-ups and iterative sprints.",
-        "Strengthened skills in C#, API development, Entity Framework, and data visualization with ApexCharts.",
-        "Contributed to ADP’s broader digital transformation by delivering a scalable and modular internal tool."
-      ],
-    },
-    {
-      company: "ADP - Groupe ADP",
-      position: "Data Analytics Intern",
-      duration: "May - July 2023",
-      description: [
-        "Worked within the Data pole of the Digital department in the Information Systems Department",
-        "Created an innovative marketing brochure for data visualization solutions",
-        "Optimized existing dashboards on Excel and Power BI according to customer needs",
-        "Developed Power BI applications with relevant KPIs using Azure services",
-        "Applied data analytics techniques to improve business intelligence solutions",
-      ],
-    },
-    {
-      company: "ADP - Groupe ADP",
-      position: "IT Department Discovery Intern",
-      duration: "June 2022",
-      description: [
-        "Internship in the Digital department of the Information Systems Department",
-        "Discovered entities and professions within the IT department",
-        "Explored technologies including Azure, SAP BO, and Power BI in the App & Data division",
-        "Created and presented a comprehensive application map",
-        "Introduced to Power BI for dashboard creation and business intelligence",
-      ],
-    },
-    {
-      company: "ADP - Paris-Orly Airport",
-      position: "Information Systems Observer",
-      duration: "2018",
-      description: [
-        "Observation internship at the Information Systems Directorate of Paris-Orly Airport",
-        "Gained insights into airport information systems infrastructure",
-        "Observed IT operations and systems management in a critical transportation hub",
-        "First exposure to enterprise-level information systems and their importance in aviation",
-      ],
-    },
-  ];
-
-const experienceTags = [
-  ["C#", "Blazor", "ASP.NET Core", "Entity Framework", "ApexCharts"],
-  ["Power BI", "Excel", "Azure"],
-  ["Power BI", "Azure", "SAP BO"],
-  ["Information systems", "Observation"],
-];
-
-export const EXPERIENCE_STOPS = experiences.map((experience, index) => ({
-  id: `experience-${index}`,
-  kind: "Work",
-  title: experience.position,
-  organization: experience.company,
-  period: experience.duration,
-  marker: ["2024–25", "2023", "2022", "2018"][index],
-  summary: experience.description[0],
-  details: experience.description.slice(1),
-  tags: experienceTags[index],
-}));
-
-export const EDUCATION_STOPS = [
+// Internships, most recent first. Based on public/cv; `year` also drives the demo of the Groupe ADP island.
+export const JOBS = [
   {
-    id: "uqac", kind: "Study", marker: "2025–26", period: "2025–2026 · Final-year internship in progress",
-    title: "Master's in Computer Science — Artificial Intelligence",
-    organization: "UQAC — Université du Québec à Chicoutimi",
-    summary: "Double degree program in partnership with EPITA, focused on artificial intelligence and machine learning.",
-    details: ["Advanced AI techniques, deep learning and intelligent systems development.", "Completing a final-year internship to validate this degree together with the EPITA engineering degree."],
-    tags: ["Artificial Intelligence", "Machine Learning", "Double degree"],
+    year: "2026", title: "Generative AI intern", length: "6 months",
+    summary: "Internal chatbot, agents and RAG prototypes, AI use cases with business teams.",
+    details: [
+      "Identified AI use cases with business teams.",
+      "Designed and prototyped conversational agents, automation, assistants and RAG.",
+      "Evaluated and documented prototypes and their business value.",
+      "Updated the internal chatbot and set up the company AI program.",
+      "Supported teams in adopting AI tools and methods.",
+    ],
   },
   {
-    id: "epita", kind: "Study", marker: "2021–26", period: "2021–2026 · Final-year internship in progress",
-    title: "Engineering degree in Computer Science — IMAGE Major",
-    organization: "EPITA — École Pour l'Informatique et les Techniques Avancées",
-    summary: "Specialization in image processing and computer vision, covering image synthesis, pattern recognition and multimedia applications.",
-    details: ["Coursework: image synthesis, image processing, machine learning, OpenGL programming, medical imaging and pattern recognition.", "Degree validation is pending completion of the final-year internship, alongside the UQAC double degree."],
-    tags: ["Computer Vision", "Image Synthesis", "OpenGL"],
+    year: "2024", title: "Full-stack developer intern", length: "4 months",
+    summary: "Monitoring site for the Extime marketplace, in Blazor and ASP.NET Core.",
+    details: [
+      "Made order workflows visible in real time, so that operational teams find and resolve issues faster.",
+      "Worked in an agile team, with daily stand-ups and iterative sprints.",
+      "Built the REST API with Entity Framework, and the charts with ApexCharts.",
+      "Delivered a modular internal tool, part of the company's digital transformation.",
+    ],
   },
   {
-    id: "corot", kind: "Study", marker: "2019–21", period: "2019–2021",
-    title: "General Baccalauréat with Honors",
-    organization: "Lycée Corot, Savigny-sur-Orge",
-    summary: "Specializations in mathematics, physics-chemistry and English literature.",
-    details: ["Advanced mathematics option, building foundations for engineering studies."],
-    tags: ["Mathematics", "Physics-Chemistry", "English Literature"],
+    year: "2023", title: "Data and BI intern", length: "2 months",
+    summary: "Power BI dashboards, business KPIs and Azure services.",
+    details: [
+      "Worked in the Data team of the Digital department.",
+      "Optimized existing Excel and Power BI dashboards to users' needs.",
+      "Built Power BI applications with business KPIs, using Azure services.",
+      "Created a brochure presenting the data visualization solutions.",
+    ],
   },
 ];
 
-// Experience and education merged into one path, most recent first.
-const startYear = (stop) => parseInt(stop.marker, 10);
+export const EARLIER_JOBS = [
+  {
+    year: "2022", title: "IT department discovery intern", length: "4 weeks",
+    summary: "Mapped the applications of the App & Data division and presented the result.",
+    details: ["First steps with Azure, SAP BO and Power BI.", "Discovered the entities and professions of the IT department."],
+  },
+  {
+    year: "2018", title: "Information systems observer", length: "1 week",
+    summary: "Observation internship at the information systems directorate of Paris-Orly Airport.",
+    details: ["Saw how the IT operations and systems of an airport are managed."],
+  },
+];
 
-export const PATH_STOPS = [...EXPERIENCE_STOPS, ...EDUCATION_STOPS].sort((a, b) => startYear(b) - startYear(a));
+export const STUDIES = [
+  {
+    title: "EPITA, engineering degree in computer science", summary: "IMAGE major, 2021 to 2027. Teaching assistant in 2025.",
+    details: [
+      "Coursework: image synthesis, image processing, machine learning, OpenGL programming, medical imaging and pattern recognition.",
+      "Teaching assistant from January to June 2025: helped 3rd-year students with Java, C++ and JavaScript projects.",
+    ],
+  },
+  {
+    title: "UQAC, master's in artificial intelligence", summary: "Double degree in Québec, 2025 to 2027.",
+    details: ["Advanced AI techniques, deep learning and intelligent systems.", "A first exchange semester at UQAC in 2023."],
+  },
+  { title: "Lycée Corot, general baccalauréat with honors", summary: "Mathematics, physics-chemistry and English literature, until 2021.", details: ["Advanced mathematics option."] },
+  { title: "Prologin, Girls Can Code!", summary: "Two years organising and running coding camps for schoolgirls.", details: [] },
+];
