@@ -12,17 +12,17 @@ describe("CopyEmail", () => {
   };
 
   test("copies the public email address and announces success", () => withClipboard({ writeText: jest.fn().mockResolvedValue(undefined) }, async () => {
-    render(<CopyEmail email="ewan.schwaller@epita.fr" />);
+    render(<CopyEmail email="ewanschwaller@gmail.com" />);
     fireEvent.click(screen.getByRole("button", { name: "Copy email" }));
     expect(await screen.findByRole("button", { name: "Email copied" })).toHaveTextContent("Email copied ✓");
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith("ewan.schwaller@epita.fr");
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith("ewanschwaller@gmail.com");
     expect(screen.getByRole("status")).toHaveTextContent("Email address copied.");
   }));
 
   test("returns to its idle label after 2.5 seconds", () => withClipboard({ writeText: jest.fn().mockResolvedValue(undefined) }, async () => {
     jest.useFakeTimers();
     try {
-      render(<CopyEmail email="ewan.schwaller@epita.fr" />);
+      render(<CopyEmail email="ewanschwaller@gmail.com" />);
       fireEvent.click(screen.getByRole("button", { name: "Copy email" }));
       await screen.findByRole("button", { name: "Email copied" });
       act(() => { jest.advanceTimersByTime(2400); });
@@ -35,10 +35,10 @@ describe("CopyEmail", () => {
   }));
 
   test("offers a manual copy fallback when clipboard access is denied", () => withClipboard({ writeText: jest.fn().mockRejectedValue(new Error("Denied")) }, async () => {
-    render(<CopyEmail email="ewan.schwaller@epita.fr" />);
+    render(<CopyEmail email="ewanschwaller@gmail.com" />);
     fireEvent.click(screen.getByRole("button", { name: "Copy email" }));
     const input = await screen.findByRole("textbox", { name: "Email address to copy" });
-    expect(input).toHaveValue("ewan.schwaller@epita.fr");
+    expect(input).toHaveValue("ewanschwaller@gmail.com");
     expect(screen.getByRole("status")).toHaveTextContent("Copy unavailable");
     expect(screen.queryByRole("button", { name: "Email copied" })).not.toBeInTheDocument();
   }));

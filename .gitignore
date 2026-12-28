@@ -10,6 +10,7 @@
 
 # production
 /build
+/public/mujoco
 
 # misc
 .DS_Store

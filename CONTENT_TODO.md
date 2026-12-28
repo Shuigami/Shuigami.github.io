@@ -22,7 +22,7 @@ when supplying the material below.
 | Frameseek | Four captures available | One challenge and its solution |
 | NextRound | Four demo-mode captures available; optional future capture: real PandaScore data | One challenge and its solution |
 | RaceForesight | Four captures available: predicted standings, tyre strategies, forecast scored against the race and model evaluation; optional future capture: a tyre-degradation curve | Your exact role, one challenge and its solution, dataset and evaluation conditions for any reported results |
-| VideoFlow | Three captures of the local demonstration available; optional future capture: a run on AWS | Your responsibilities within the team, a challenge and its solution, local/AWS execution context |
+| VideoFlow | Three captures of the local demonstration available; optional future capture: a run on AWS | A challenge and its solution, local/AWS execution context |
 | VITK-Project | Four figures available: 3D segmentations, automatic segmentation, spatial change map and segmented volume comparison | Your exact role, dataset context, a challenge and its solution; the supplied figures describe algorithmic measurements on example data without clinical validation |
 | Raytracer | Three scenes available; optional future comparison: matching renders with and without anti-aliasing | Your exact role, individual/team context, one challenge and its solution, any measured rendering time with scene/resolution/hardware |
 | Sudoku OCR Solver | Grid detection/cell extraction; source image alongside recognized and solved grid | Your responsibilities within STEL, a challenge and its solution, recognition/solving results with test conditions |
@@ -42,8 +42,10 @@ both EPITA and UQAC degrees. The profile and education sections reflect that
 status. Add the current employer, topic and dates only when supplied.
 
 The profile and skills now draw on the existing CV and the full public GitHub
-repository review documented in `PROFILE_SOURCES.md`. Other CVs in Canvas remain
-unavailable in this environment and have not been used.
+repository review documented in `PROFILE_SOURCES.md`.
+
+Sareer, Procedural Landscapes and Soccer action spotting have an island but no case
+study yet: each needs a goal, an approach, an outcome and captures.
 
 ## Technical description sources
 

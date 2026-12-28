@@ -8,16 +8,18 @@ percentages, invented performance figures or claims of sole authorship.
 
 The author confirmed that the final-year internship is in progress and validates
 both the EPITA and UQAC degrees. The profile and both education entries reflect
-that status. The current employer, internship topic and start/end dates have not
-been supplied; none have been inferred.
+that status. The internship is at Groupe ADP, in generative AI (2026, 6 months).
 
 ## CV
 
 `public/cv.pdf` supports the EPITA IMAGE major, the UQAC AI double degree,
 previous Groupe ADP internships, Prologin / Girls Can Code! volunteering and the
 additional development tools. OpenCV, SQL, Java, Docker, Vim and Blender are
-listed in this CV; no mastery rating is implied. Other CVs mentioned as being in
-Canvas were not accessible through this session's tools.
+listed in this CV; no mastery rating is implied.
+
+The CVs by role (AI, 3D, software, cloud and DevOps, in English and French) come
+from the author's Canva, exported on 28 December 2026. They support the 2026
+generative AI internship, the teaching assistant role and the 2021-2027 dates.
 
 ## GitHub review
 

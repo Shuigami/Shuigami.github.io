@@ -1,0 +1,134 @@
+<!-- Unités SI. Chaque valeur est justifiée dans docs/physics.md. Repère : x avant, y gauche, z haut. -->
+<mujoco model="ornithopter">
+  <compiler angle="radian"/>
+  <option timestep="0.00025" integrator="Euler" gravity="0 0 -9.81" density="1.225" viscosity="1.789e-5"/>
+
+  <default>
+    <!-- Aucune collision : seules les forces aérodynamiques comptent pour l'instant. -->
+    <geom type="ellipsoid" contype="0" conaffinity="0" fluidshape="ellipsoid" fluidcoef="0.5 0.25 1.5 1.0 1.0"/>
+    <!-- Une aile : 5 tranches soudées, même contour et même masse qu'un ellipsoïde de 0,45 x 0,06 m. -->
+    <default class="wing">
+      <geom rgba="0.80 0.62 0.38 0.9"/>
+      <default class="tip"><geom size="0.02136 0.045 0.001" mass="0.001025"/></default>
+      <default class="mid"><geom size="0.03467 0.045 0.001" mass="0.001664"/></default>
+      <default class="center"><geom size="0.03794 0.045 0.001" mass="0.001822"/></default>
+    </default>
+    <!-- Ressort à l'épaule, accordé sur 10 Hz ; il pousse vers le centre du battement (springref). -->
+    <default class="stroke"><joint stiffness="1.8"/></default>
+    <!-- Butées de battement : chaque groupe reste dans sa moitié, donc avant et arrière ne se croisent pas. -->
+    <default class="front_stroke">
+      <position kp="409" kv="0.868" forcerange="-0.5 0.5" ctrlrange="-0.06 1.5"/>
+    </default>
+    <default class="rear_stroke">
+      <position kp="409" kv="0.868" forcerange="-0.5 0.5" ctrlrange="-1.5 0.06"/>
+    </default>
+    <default class="pitch">
+      <position kp="6" kv="0.006" forcerange="-0.1 0.1" ctrlrange="0 3.1416"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <body name="body">
+      <freejoint name="root"/>
+      <geom name="body" size="0.2 0.035 0.035" mass="0.2424" rgba="0.36 0.28 0.22 1"/>
+      <!-- stroke > 0 : l'aile va vers l'avant. pitch = 0 : corde horizontale ; pitch > 0 : bord d'attaque vers le haut. -->
+      <!-- wing1 et wing2 : groupe avant. wing3 et wing4 : leur miroir à l'arrière. -->
+      <body name="wing1_left" pos="0.1 0.05 0.065" childclass="wing">
+        <joint name="wing1_left_stroke" axis="0 0 -1" springref="0.8727" class="stroke"/>
+        <joint name="wing1_left_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing1_left_1" pos="0 0.045 0"/>
+        <geom class="mid" name="wing1_left_2" pos="0 0.135 0"/>
+        <geom class="center" name="wing1_left_3" pos="0 0.225 0"/>
+        <geom class="mid" name="wing1_left_4" pos="0 0.315 0"/>
+        <geom class="tip" name="wing1_left_5" pos="0 0.405 0"/>
+      </body>
+      <body name="wing1_right" pos="0.1 -0.05 0.065" childclass="wing">
+        <joint name="wing1_right_stroke" axis="0 0 1" springref="0.8727" class="stroke"/>
+        <joint name="wing1_right_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing1_right_1" pos="0 -0.045 0"/>
+        <geom class="mid" name="wing1_right_2" pos="0 -0.135 0"/>
+        <geom class="center" name="wing1_right_3" pos="0 -0.225 0"/>
+        <geom class="mid" name="wing1_right_4" pos="0 -0.315 0"/>
+        <geom class="tip" name="wing1_right_5" pos="0 -0.405 0"/>
+      </body>
+      <body name="wing2_left" pos="0.05 0.05 0" childclass="wing">
+        <joint name="wing2_left_stroke" axis="0 0 -1" springref="0.576" class="stroke"/>
+        <joint name="wing2_left_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing2_left_1" pos="0 0.045 0"/>
+        <geom class="mid" name="wing2_left_2" pos="0 0.135 0"/>
+        <geom class="center" name="wing2_left_3" pos="0 0.225 0"/>
+        <geom class="mid" name="wing2_left_4" pos="0 0.315 0"/>
+        <geom class="tip" name="wing2_left_5" pos="0 0.405 0"/>
+      </body>
+      <body name="wing2_right" pos="0.05 -0.05 0" childclass="wing">
+        <joint name="wing2_right_stroke" axis="0 0 1" springref="0.576" class="stroke"/>
+        <joint name="wing2_right_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing2_right_1" pos="0 -0.045 0"/>
+        <geom class="mid" name="wing2_right_2" pos="0 -0.135 0"/>
+        <geom class="center" name="wing2_right_3" pos="0 -0.225 0"/>
+        <geom class="mid" name="wing2_right_4" pos="0 -0.315 0"/>
+        <geom class="tip" name="wing2_right_5" pos="0 -0.405 0"/>
+      </body>
+      <body name="wing3_left" pos="-0.05 0.05 0" childclass="wing">
+        <joint name="wing3_left_stroke" axis="0 0 -1" springref="-0.576" class="stroke"/>
+        <joint name="wing3_left_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing3_left_1" pos="0 0.045 0"/>
+        <geom class="mid" name="wing3_left_2" pos="0 0.135 0"/>
+        <geom class="center" name="wing3_left_3" pos="0 0.225 0"/>
+        <geom class="mid" name="wing3_left_4" pos="0 0.315 0"/>
+        <geom class="tip" name="wing3_left_5" pos="0 0.405 0"/>
+      </body>
+      <body name="wing3_right" pos="-0.05 -0.05 0" childclass="wing">
+        <joint name="wing3_right_stroke" axis="0 0 1" springref="-0.576" class="stroke"/>
+        <joint name="wing3_right_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing3_right_1" pos="0 -0.045 0"/>
+        <geom class="mid" name="wing3_right_2" pos="0 -0.135 0"/>
+        <geom class="center" name="wing3_right_3" pos="0 -0.225 0"/>
+        <geom class="mid" name="wing3_right_4" pos="0 -0.315 0"/>
+        <geom class="tip" name="wing3_right_5" pos="0 -0.405 0"/>
+      </body>
+      <body name="wing4_left" pos="-0.1 0.05 0.065" childclass="wing">
+        <joint name="wing4_left_stroke" axis="0 0 -1" springref="-0.8727" class="stroke"/>
+        <joint name="wing4_left_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing4_left_1" pos="0 0.045 0"/>
+        <geom class="mid" name="wing4_left_2" pos="0 0.135 0"/>
+        <geom class="center" name="wing4_left_3" pos="0 0.225 0"/>
+        <geom class="mid" name="wing4_left_4" pos="0 0.315 0"/>
+        <geom class="tip" name="wing4_left_5" pos="0 0.405 0"/>
+      </body>
+      <body name="wing4_right" pos="-0.1 -0.05 0.065" childclass="wing">
+        <joint name="wing4_right_stroke" axis="0 0 1" springref="-0.8727" class="stroke"/>
+        <joint name="wing4_right_pitch" axis="0 -1 0"/>
+        <geom class="tip" name="wing4_right_1" pos="0 -0.045 0"/>
+        <geom class="mid" name="wing4_right_2" pos="0 -0.135 0"/>
+        <geom class="center" name="wing4_right_3" pos="0 -0.225 0"/>
+        <geom class="mid" name="wing4_right_4" pos="0 -0.315 0"/>
+        <geom class="tip" name="wing4_right_5" pos="0 -0.405 0"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <equality>
+    <!-- Banc d'essai : fixe le corps au monde. Vol libre : data.eq_active[0] = 0. -->
+    <weld name="hold" body1="body" solref="0.001 1" solimp="0.9999 0.9999 0.001"/>
+  </equality>
+
+  <actuator>
+    <position class="front_stroke" name="wing1_left_stroke" joint="wing1_left_stroke"/>
+    <position class="pitch" name="wing1_left_pitch" joint="wing1_left_pitch"/>
+    <position class="front_stroke" name="wing1_right_stroke" joint="wing1_right_stroke"/>
+    <position class="pitch" name="wing1_right_pitch" joint="wing1_right_pitch"/>
+    <position class="front_stroke" name="wing2_left_stroke" joint="wing2_left_stroke"/>
+    <position class="pitch" name="wing2_left_pitch" joint="wing2_left_pitch"/>
+    <position class="front_stroke" name="wing2_right_stroke" joint="wing2_right_stroke"/>
+    <position class="pitch" name="wing2_right_pitch" joint="wing2_right_pitch"/>
+    <position class="rear_stroke" name="wing3_left_stroke" joint="wing3_left_stroke"/>
+    <position class="pitch" name="wing3_left_pitch" joint="wing3_left_pitch"/>
+    <position class="rear_stroke" name="wing3_right_stroke" joint="wing3_right_stroke"/>
+    <position class="pitch" name="wing3_right_pitch" joint="wing3_right_pitch"/>
+    <position class="rear_stroke" name="wing4_left_stroke" joint="wing4_left_stroke"/>
+    <position class="pitch" name="wing4_left_pitch" joint="wing4_left_pitch"/>
+    <position class="rear_stroke" name="wing4_right_stroke" joint="wing4_right_stroke"/>
+    <position class="pitch" name="wing4_right_pitch" joint="wing4_right_pitch"/>
+  </actuator>
+</mujoco>

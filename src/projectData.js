@@ -1,28 +1,27 @@
+// The single source for the islands, the list and the case studies.
 // Technical descriptions are based on the public project READMEs.
 // Personal contributions, retrospective challenges and metrics await the author.
+//
+// Island fields: `label` (short name, when the title is long), `crafts` (filters), `size`,
+// `pitch`, `result` or `role` (headline of the list), `proof` (what backs it) and `cta`.
+// A project with an `objective` also has a case study.
 export const PROJECTS = [
   {
-    id: "vulu", title: "Vulu", category: "Full-stack web", context: "Personal project",
-    summary: "Track movies, TV shows, anime, manga and books in one library, with progress, ratings and a release calendar.",
-    description: "A self-hosted media tracker built with SvelteKit and PostgreSQL, fed by TMDB, AniList and Open Library.",
-    technologies: ["SvelteKit", "TypeScript", "PostgreSQL", "Drizzle ORM", "Docker"], skills: ["Web Development"],
-    github: "https://github.com/Shuigami/Vulu", demo: "https://vulu.shuii.net/", image: "vulu/home.jpg",
-    objective: "Follow five kinds of media in a single place instead of one app per format, on a small self-hosted server.",
-    approach: ["One catalogue table and one generic progress model for episodes, chapters and pages.", "Typo- and accent-tolerant search inside PostgreSQL, then the matching provider when local results run short.", "A background worker that keeps its job queue in PostgreSQL and is the only process calling the metadata providers."],
-    outcome: "A deployed web app with a library, a release calendar, statistics, imports from other trackers and public profiles.",
-    resultNote: "Titles, posters and backdrops come from TMDB and AniList and belong to their owners.",
-    gallery: [
-      { src: "vulu/home.jpg", title: "Home page", caption: "The public home page, which can be explored without an account." },
-      { src: "vulu/media-page.jpg", title: "Media page", caption: "A film with its backdrop, genres and ratings gathered from several sites." },
-      { src: "vulu/discover.jpg", title: "Trending and coming soon", caption: "Trending titles and upcoming releases across films, series, anime, manga and books." },
-      { src: "vulu/calendar.jpg", title: "Release calendar", caption: "The next episodes of the most followed shows and anime." },
-    ],
+    id: "sareer", title: "Sareer",
+    crafts: ["ai", "3d"], size: "large", result: "200/200", cta: "Fly the real one",
+    pitch: "An AI that taught itself to fly an ornithopter, by trial and error.",
+    proof: "exam flights held by the deployed policy. Over three training runs, it ties with a classic PID controller.",
+    technologies: ["MuJoCo", "PPO", "ONNX", "WebAssembly", "Three.js"],
+    demo: "https://sareer.shuii.net",
   },
   {
-    id: "frameseek", title: "Frameseek", category: "Machine learning & search", context: "Personal project",
+    id: "frameseek", title: "FrameSeek", category: "Machine learning & search", context: "Personal project",
+    crafts: ["ai", "software"], size: "large", result: "92%", cta: "Search a scene",
+    pitch: "Describe a film scene in plain words and jump to the exact shot.",
+    proof: "of 106 annotated queries find the right scene in the first five results. The median answer takes 296 ms, with no GPU.",
     summary: "Describe a moment from a film in plain words and jump to the exact shot.",
     description: "A video scene search engine that merges image embeddings (SigLIP 2) with dialogue search (Whisper and BGE-M3).",
-    technologies: ["Python", "SigLIP 2", "BGE-M3", "Whisper", "Qdrant", "FastAPI", "SvelteKit"], skills: ["Python", "Machine Learning", "Computer Vision", "Web Development"],
+    technologies: ["SigLIP 2", "Whisper", "BGE-M3", "Qdrant", "FastAPI", "Python", "SvelteKit"], skills: ["Python", "Machine Learning", "Computer Vision", "Web Development"],
     github: "https://github.com/Shuigami/Frameseek", demo: "https://frameseek.shuii.net", image: "frameseek/dialogue-search.jpg",
     objective: "Search films by what is seen or said, in English or French, and answer from a small server without a GPU.",
     approach: ["Index offline on a GPU: shot detection, SigLIP 2 keyframe embeddings, Whisper transcription and BGE-M3 dialogue vectors.", "Merge the image and dialogue rankings with Reciprocal Rank Fusion, then group neighbouring shots into scenes.", "Encode queries on the CPU with ONNX int8 models kept memory-mapped on disk."],
@@ -36,43 +35,14 @@ export const PROJECTS = [
     ],
   },
   {
-    id: "nextround", title: "NextRound", category: "Full-stack web", context: "Personal project",
-    summary: "Follow esports tournaments and see what each match changes for your teams.",
-    description: "An esports tracker for League of Legends, Valorant, Rocket League and Overwatch that explains tournament formats and match stakes.",
-    technologies: ["Next.js", "React", "TypeScript", "FastAPI", "PostgreSQL"], skills: ["Python", "Web Development"],
-    github: "https://github.com/Shuigami/NextRound", image: "nextround/match-stakes.jpg",
-    objective: "Make competitions easier to understand: how the format works, where each team stands and what is at stake in the next match.",
-    approach: ["Describe each edition's rules in validated files, kept apart from the results.", "Work out every remaining outcome of a group to say who qualifies, who is out and which other match it depends on.", "Sync matches from PandaScore on the server, with a demo mode and a spoiler-free mode."],
-    outcome: "A web app covering round-robin groups, Swiss rounds and single or double elimination. When the data or rules are not enough, it says the scenario is undetermined instead of guessing.",
-    resultNote: "The screenshots use the built-in demo mode: teams, competitions and results are fictional. The interface is in French.",
-    gallery: [
-      { src: "nextround/match-stakes.jpg", title: "What this match changes", caption: "Every way the group can still finish, for each team, whether it wins or loses." },
-      { src: "nextround/bracket.jpg", title: "Double-elimination bracket", caption: "A live bracket with its lower rounds, followed by the format explained in three lines." },
-      { src: "nextround/swiss-stage.jpg", title: "Swiss stage", caption: "Standings with qualified, active and eliminated teams." },
-      { src: "nextround/home.jpg", title: "Home page", caption: "Live and upcoming matches beside the competitions in progress." },
-    ],
-  },
-  {
-    id: "formascale", title: "FormaScale", category: "Computer vision & 3D", context: "Experimental project",
-    summary: "Explore photo-based 3D reconstruction, from offline captures to a live phone-to-PC workflow.",
-    description: "A Python reconstruction workflow using COLMAP and pycolmap, with capture preparation, reconstruction diagnostics and an experimental live interface.",
-    technologies: ["Python", "COLMAP", "pycolmap", "OpenCV"], skills: ["Python", "Computer Vision", "3D Reconstruction"],
-    github: "https://github.com/Shuigami/FormaScale", demo: "https://shuigami.github.io/FormaScale/", image: "formascale/point-cloud.jpg",
-    objective: "Reconstruct scenes from photographs and explore how capture, calibration and scale affect 3D measurements.",
-    approach: ["Prepare image captures and reconstruct sparse geometry with COLMAP / pycolmap.", "Compare reconstruction outputs with diagnostics and DTU evaluation tools.", "Explore phone-to-PC keyframe capture and optional dense reconstruction."],
-    outcome: "An experimental offline and live reconstruction workflow. Metric scale and measurement accuracy remain to be validated.",
-    resultNote: "The captures come from the published viewer, in French. The scale shown is arbitrary until the model is aligned.",
-    gallery: [
-      { src: "formascale/point-cloud.jpg", title: "Point cloud and diagnostics", caption: "Sparse reconstruction of scan 1 from the public DTU dataset: 49 of 49 photos registered, 0.45 px mean reprojection error." },
-      { src: "formascale/photo-check.jpg", title: "Checked against the photos", caption: "The 3D points seen by one camera, projected back onto its photograph." },
-    ],
-  },
-  {
     id: "rasterizer", title: "Rasterizer", category: "Computer graphics", context: "Academic project",
+    crafts: ["3d"], size: "large", result: "0 GPU", cta: "Open the engine",
+    pitch: "A 3D engine written from scratch in C++, with no graphics card.",
+    proof: "Every triangle is clipped, depth-tested, shaded and shadowed on the CPU, then compiled to WebAssembly. This temple is one of its scenes.",
     summary: "Build a 3D image one triangle at a time, with switchable shading.",
     description: "A C++ software rendering pipeline with depth testing, multiple shading models and interactive camera controls.",
-    technologies: ["C++17", "SDL2", "CMake"], skills: ["C/C++", "Computer Graphics", "SDL2", "CMake"],
-    github: "https://github.com/shuigami/rasterizer", demo: "https://shuigami.github.io/Rasterizer/", image: "rasterizer/fountain-garden.jpg",
+    technologies: ["C++17", "SDL2", "CMake", "WebAssembly"], skills: ["C/C++", "Computer Graphics", "SDL2", "CMake"],
+    github: "https://github.com/shuigami/rasterizer", demo: "https://shuii.net/Rasterizer/", image: "rasterizer/fountain-garden.jpg",
     objective: "Render 3D meshes through a software rasterization pipeline and explore different shading and lighting techniques.",
     approach: ["Triangle rasterization with barycentric interpolation and Z-buffer depth testing.", "Flat, Phong and toon shading, plus shadow mapping.", "SDL2 window management, camera controls and wireframe rendering."],
     outcome: "An interactive software renderer with switchable shading and wireframe modes. The gallery showcases geometric primitives, a village, a solar system, a temple, a garden and the original well model.",
@@ -87,9 +57,12 @@ export const PROJECTS = [
   },
   {
     id: "raceforesight", title: "RaceForesight", category: "Machine learning & web", context: "Personal project",
+    crafts: ["ai", "software"], size: "large", result: "0.81", cta: "Read the code",
+    pitch: "Predicts the finishing order and tyre strategy of a Formula 1 race.",
+    proof: "Spearman correlation between predicted and real finishing order, tested one race at a time over 20 Grands Prix.",
     summary: "Connect race data, lap-time predictions and tyre-strategy comparisons in a web application.",
     description: "An F1 strategy project combining OpenF1 data, XGBoost models, a FastAPI backend and a Next.js interface.",
-    technologies: ["Python", "XGBoost", "FastAPI", "Next.js", "TypeScript"], skills: ["Python", "Machine Learning", "Web Development"],
+    technologies: ["XGBoost", "OpenF1", "FastAPI", "Next.js", "Python", "TypeScript"], skills: ["Python", "Machine Learning", "Web Development"],
     github: "https://github.com/Shuigami/RaceForesight", image: "raceforesight/predicted-standings.jpg",
     objective: "Use historical race data to estimate lap times and compare pit windows and tyre strategies.",
     approach: ["Prepare historical lap, stint and pit data from OpenF1.", "Train predictive models and enumerate candidate one-stop and two-stop strategies.", "Expose strategy comparisons, degradation curves and model evaluation through an API and web interface."],
@@ -103,10 +76,51 @@ export const PROJECTS = [
     ],
   },
   {
-    id: "videoflow", title: "VideoFlow", category: "Cloud & media", context: "Academic team project · 2 contributors",
+    id: "vulu", title: "Vulu", category: "Full-stack web", context: "Personal project",
+    crafts: ["software"], size: "large", result: "5 in 1", cta: "Open Vulu",
+    pitch: "One library for the films, series, anime, manga and books you follow.",
+    proof: "Designed, built and run in production on my own server, alone, with 289 commits in the first 17 days.",
+    summary: "Track movies, TV shows, anime, manga and books in one library, with progress, ratings and a release calendar.",
+    description: "A self-hosted media tracker built with SvelteKit and PostgreSQL, fed by TMDB, AniList and Open Library.",
+    technologies: ["SvelteKit", "PostgreSQL", "Drizzle ORM", "Docker", "Caddy", "TypeScript"], skills: ["Web Development"],
+    github: "https://github.com/Shuigami/Vulu", demo: "https://vulu.shuii.net/", image: "vulu/home.jpg",
+    objective: "Follow five kinds of media in a single place instead of one app per format, on a small self-hosted server.",
+    approach: ["One catalogue table and one generic progress model for episodes, chapters and pages.", "Typo- and accent-tolerant search inside PostgreSQL, then the matching provider when local results run short.", "A background worker that keeps its job queue in PostgreSQL and is the only process calling the metadata providers."],
+    outcome: "A deployed web app with a library, a release calendar, statistics, imports from other trackers and public profiles.",
+    resultNote: "Titles, posters and backdrops come from TMDB and AniList and belong to their owners.",
+    gallery: [
+      { src: "vulu/home.jpg", title: "Home page", caption: "The public home page, which can be explored without an account." },
+      { src: "vulu/media-page.jpg", title: "Media page", caption: "A film with its backdrop, genres and ratings gathered from several sites." },
+      { src: "vulu/discover.jpg", title: "Trending and coming soon", caption: "Trending titles and upcoming releases across films, series, anime, manga and books." },
+      { src: "vulu/calendar.jpg", title: "Release calendar", caption: "The next episodes of the most followed shows and anime." },
+    ],
+  },
+  {
+    id: "formascale", title: "FormaScale", category: "Computer vision & 3D", context: "Experimental project",
+    crafts: ["3d"], size: "large", result: "0.45 px", cta: "Open the viewer",
+    pitch: "Turns ordinary photos into a 3D model you can measure. In progress.",
+    proof: "mean reprojection error on scan 1 of the public DTU dataset, with 49 photos out of 49 registered.",
+    summary: "Explore photo-based 3D reconstruction, from offline captures to a live phone-to-PC workflow.",
+    description: "A Python reconstruction workflow using COLMAP and pycolmap, with capture preparation, reconstruction diagnostics and an experimental live interface.",
+    technologies: ["Python", "COLMAP", "pycolmap", "OpenCV"], skills: ["Python", "Computer Vision", "3D Reconstruction"],
+    github: "https://github.com/Shuigami/FormaScale", demo: "https://shuii.net/FormaScale/", image: "formascale/point-cloud.jpg",
+    objective: "Reconstruct scenes from photographs and explore how capture, calibration and scale affect 3D measurements.",
+    approach: ["Prepare image captures and reconstruct sparse geometry with COLMAP / pycolmap.", "Compare reconstruction outputs with diagnostics and DTU evaluation tools.", "Explore phone-to-PC keyframe capture and optional dense reconstruction."],
+    outcome: "An experimental offline and live reconstruction workflow. Metric scale and measurement accuracy remain to be validated.",
+    resultNote: "The captures come from the published viewer, in French. The scale shown is arbitrary until the model is aligned.",
+    gallery: [
+      { src: "formascale/point-cloud.jpg", title: "Point cloud and diagnostics", caption: "Sparse reconstruction of scan 1 from the public DTU dataset: 49 of 49 photos registered, 0.45 px mean reprojection error." },
+      { src: "formascale/photo-check.jpg", title: "Checked against the photos", caption: "The 3D points seen by one camera, projected back onto its photograph." },
+    ],
+  },
+  {
+    id: "videoflow", title: "VideoFlow", category: "Cloud & media", context: "Academic project assigned to a pair, developed solo",
+    crafts: ["software"], size: "small", role: "1 in, 5 out", cta: "Read the code",
+    pitch: "Serverless video processing on AWS, where each upload starts its own pipeline.",
+    proof: "One upload goes in, five versions come out, from 144p to 1080p, with live progress in the browser.",
     summary: "Follow an uploaded video through an event-driven processing pipeline and live status updates.",
     description: "A serverless video-processing project with a React interface, Python functions, FFmpeg and AWS infrastructure defined with SAM.",
-    technologies: ["React", "TypeScript", "Python", "AWS Lambda", "FFmpeg"], skills: ["Python", "Web Development", "Cloud"],
+    technologies: ["AWS Lambda", "S3", "EventBridge", "DynamoDB", "React", "TypeScript", "Python", "FFmpeg"], skills: ["Python", "Web Development", "Cloud"],
     github: "https://github.com/Shuigami/VideoFlow", image: "videoflow/processed-job.jpg",
     objective: "Process uploaded videos through separate event-driven steps and make job progress and outputs accessible from a web interface.",
     approach: ["Upload videos to S3 using presigned URLs and trigger processing through EventBridge.", "Use FFmpeg to generate video outputs, thumbnails and metadata.", "Track jobs with DynamoDB and WebSocket updates, with AWS SAM infrastructure and a local demonstration mode."],
@@ -119,7 +133,38 @@ export const PROJECTS = [
     ],
   },
   {
-    id: "vitk", title: "VITK-Project", category: "Medical imaging", context: "Medical-image analysis project",
+    id: "nextround", title: "NextRound", category: "Full-stack web", context: "Personal project",
+    crafts: ["software"], size: "small", role: "Solo", cta: "Read the code",
+    pitch: "An esports tracker that works out what each match changes.",
+    proof: "It computes every way a group can still finish, and says so when the rules are not enough to know.",
+    summary: "Follow esports tournaments and see what each match changes for your teams.",
+    description: "An esports tracker for League of Legends, Valorant, Rocket League and Overwatch that explains tournament formats and match stakes.",
+    technologies: ["Next.js", "FastAPI", "PostgreSQL", "Docker", "React", "TypeScript"], skills: ["Python", "Web Development"],
+    github: "https://github.com/Shuigami/NextRound", image: "nextround/match-stakes.jpg",
+    objective: "Make competitions easier to understand: how the format works, where each team stands and what is at stake in the next match.",
+    approach: ["Describe each edition's rules in validated files, kept apart from the results.", "Work out every remaining outcome of a group to say who qualifies, who is out and which other match it depends on.", "Sync matches from PandaScore on the server, with a demo mode and a spoiler-free mode."],
+    outcome: "A web app covering round-robin groups, Swiss rounds and single or double elimination. When the data or rules are not enough, it says the scenario is undetermined instead of guessing.",
+    resultNote: "The screenshots use the built-in demo mode: teams, competitions and results are fictional. The interface is in French.",
+    gallery: [
+      { src: "nextround/match-stakes.jpg", title: "What this match changes", caption: "Every way the group can still finish, for each team, whether it wins or loses." },
+      { src: "nextround/bracket.jpg", title: "Double-elimination bracket", caption: "A live bracket with its lower rounds, followed by the format explained in three lines." },
+      { src: "nextround/swiss-stage.jpg", title: "Swiss stage", caption: "Standings with qualified, active and eliminated teams." },
+      { src: "nextround/home.jpg", title: "Home page", caption: "Live and upcoming matches beside the competitions in progress." },
+    ],
+  },
+  {
+    id: "soccer", title: "Soccer action spotting", label: "Soccer spotting",
+    crafts: ["ai", "software"], size: "small", role: "Team of four", cta: "Read the code",
+    pitch: "Finds the key actions in a football match.",
+    proof: "Team of four. I built the web app, the API and the integration of the video model.",
+    technologies: ["VideoMAE", "FastAPI", "React", "TypeScript"],
+    github: "https://github.com/Wrlp/Projet-soccer",
+  },
+  {
+    id: "vitk", title: "VITK", category: "Medical imaging", context: "Medical-image analysis · team of 4",
+    crafts: ["ai", "3d"], size: "small", role: "Team of four", cta: "Read the code",
+    pitch: "Follows a tumour between two MRI scans.",
+    proof: "Team of four. I built the interactive 3D view of the segmented volumes.",
     summary: "Explore changes between two medical scans through registration, segmentation and 3D visualization.",
     description: "A Python medical-image analysis pipeline using ITK for registration and segmentation, NumPy for analysis and VTK for interactive visualization.",
     technologies: ["Python", "ITK", "VTK", "NumPy"], skills: ["Python", "Computer Vision", "Medical Imaging"],
@@ -136,7 +181,10 @@ export const PROJECTS = [
     ],
   },
   {
-    id: "raytracer", title: "Raytracer", category: "Computer graphics", context: "Academic project",
+    id: "raytracer", title: "RayTracer", category: "Computer graphics", context: "Academic project",
+    crafts: ["3d"], size: "small", role: "Solo", cta: "Read the code",
+    pitch: "Reflections, metal, plastic and marching-cube blobs, one ray at a time.",
+    proof: "Several lights, shadows and anti-aliasing, from a scene described in code.",
     summary: "From rays and geometry to light, materials and rendered scenes.",
     description: "A C++ raytracer with configurable geometric primitives, lights, materials and camera settings.",
     technologies: ["C++20", "CMake"], skills: ["C/C++", "Computer Graphics", "CMake"],
@@ -151,10 +199,21 @@ export const PROJECTS = [
     ],
   },
   {
-    id: "ocr", title: "Sudoku OCR Solver", category: "Computer vision", context: "Academic team project · STEL · 4 contributors",
+    id: "landscapes", title: "Procedural Landscapes", label: "Landscapes",
+    crafts: ["3d"], size: "small", role: "Solo", cta: "Read the code",
+    pitch: "Endless terrain, from Perlin noise to the shader.",
+    proof: "Loaded chunk by chunk around the camera, with grass, rock and snow blended on the GPU.",
+    technologies: ["C++", "OpenGL 4.5", "GLSL"],
+    github: "https://github.com/Shuigami/ProceduralLandscapes",
+  },
+  {
+    id: "ocr", title: "Sudoku OCR Solver", label: "Sudoku OCR", category: "Computer vision", context: "Academic team project · STEL · 4 contributors",
+    crafts: ["ai"], size: "small", role: "Team of four", cta: "Read the code",
+    pitch: "Photo in, solved grid out, with a neural network written by hand.",
+    proof: "Team of four. I was the main contributor, with 78 of the 150 commits.",
     summary: "Turn a photographed Sudoku grid into a recognized, solved puzzle.",
     description: "A C application combining image preprocessing, grid extraction, a custom digit-recognition network and a backtracking solver.",
-    technologies: ["C", "SDL2", "GTK"], skills: ["C/C++", "Computer Vision", "SDL2", "Neural Networks"],
+    technologies: ["C", "GTK", "SDL2"], skills: ["C/C++", "Computer Vision", "SDL2", "Neural Networks"],
     github: "https://github.com/shuigami/ocr", image: "ocr.jpeg",
     objective: "Detect a Sudoku grid in an image, recognize its digits and solve the extracted puzzle through a command-line or GTK interface.",
     approach: ["Noise reduction, edge detection and Hough-based grid detection.", "Cell extraction followed by digit recognition with a custom neural network.", "Backtracking to solve the grid and display the result."],
@@ -167,4 +226,25 @@ export const PROJECTS = [
   },
 ];
 
-export const PROJECT_SKILLS = ["C/C++", "Python", "Computer Graphics", "Computer Vision", "Machine Learning", "3D Reconstruction", "Medical Imaging", "Web Development", "Cloud", "SDL2", "CMake", "Neural Networks"];
+/** Groupe ADP has an island but is not a project: it leads to the Path section. */
+const ADP = {
+  id: "adp", title: "Groupe ADP", crafts: ["ai", "software"], size: "large", result: "3 roles", cta: "See my path",
+  pitch: "Where I work: the company that runs the Paris airports.",
+  proof: "in the same company, from data to development to AI.",
+  technologies: ["Azure", "Power BI", "Blazor", "ASP.NET Core", "RAG", "agents"], demo: "#path",
+};
+
+const sized = (size) => PROJECTS.filter((project) => project.size === size);
+
+/** Every island of the map, in the order visitors browse them. */
+export const ISLANDS = [...sized("large"), ADP, ...sized("small")];
+export const labelOf = ({ label, title }) => label || title;
+export const islandById = (id) => ISLANDS.find((island) => island.id === id);
+
+export const CRAFTS = [
+  { id: "all", name: "Everything", pitch: "I train models, write rendering engines and ship the apps around them. Every island is something I built." },
+  { id: "ai", name: "AI", pitch: "Search, ranking, reinforcement learning, vision, RAG and agents: trained, measured and put to work." },
+  { id: "3d", name: "3D", pitch: "Rasterizers, ray tracers, terrain, point clouds and medical volumes, from the maths to the screen." },
+  { id: "software", name: "Software", pitch: "From the database to the interface to the server it runs on." },
+];
+export const islandsOf = (craft) => (craft === "all" ? ISLANDS : ISLANDS.filter(({ crafts }) => crafts.includes(craft)));
