@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { DEMOS } from "./demos";
+import { codeOf } from "./projectData";
 
 const external = (href) => (href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
@@ -21,6 +22,7 @@ function Demo({ demo, values, onPlay }) {
 /** The card of the island the visitor landed on. The demo needs the 3D world, so it goes without it. */
 export default function IslandPanel({ island, values, onPlay, onClose, onNext }) {
   const demo = onPlay && DEMOS[island.id];
+  const code = codeOf(island);
   const href = island.demo || island.github;
   return <article className="panel" id="panel" tabIndex="-1" key={island.id} aria-labelledby="panel-title">
     <div className="panel-head">
@@ -36,6 +38,7 @@ export default function IslandPanel({ island, values, onPlay, onClose, onNext })
     <p className="panel-stack">{island.technologies.slice(0, 6).join(", ")}</p>
     <div className="panel-links">
       <a href={href} {...external(href)}>{island.cta}{href.startsWith("http") && <span className="sr-only"> (opens in a new tab)</span>}</a>
+      {code && <a className="is-outline" href={code} {...external(code)}>Read the code<span className="sr-only"> (opens in a new tab)</span></a>}
       <button type="button" onClick={onNext}>Next island</button>
     </div>
   </article>;

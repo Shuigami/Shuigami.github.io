@@ -46,6 +46,7 @@ summary:hover { color: var(--lamp); }
 .list-result { color: var(--lamp); font-size: 28px; line-height: 1.2; letter-spacing: -0.02em; }
 .is-small .list-result { color: var(--soft); font-size: 18px; letter-spacing: 0; }
 .list-end :is(button, a) { display: flex; align-items: center; min-height: 44px; padding: 0 18px; border: 2px solid #fff; border-radius: 22px; background: none; font-size: 16px; font-weight: 600; text-decoration: none; }
+.list-end a + a { margin-left: auto; }
 .list-end :is(a, [aria-expanded="false"]):hover { border-color: var(--lamp); color: var(--lamp); }
 .list-end [aria-expanded="true"] { background: #fff; color: var(--deep); }
 .list-end [aria-expanded="true"]:hover { border-color: var(--lamp); background: var(--lamp); }

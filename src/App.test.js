@@ -45,7 +45,8 @@ test.each(ISLANDS.map((island) => [island.title, island]))("landing on %s shows 
   const card = within(await panel(title));
   expect(window.location.hash).toBe(`#/${island.id}`);
   for (const text of [island.pitch, island.proof, island.result].filter(Boolean)) expect(card.getByText(text)).toBeInTheDocument();
-  expect(card.getByRole("link")).toHaveAttribute("href", island.demo || island.github);
+  const links = card.getAllByRole("link").map((link) => link.getAttribute("href"));
+  expect(links).toEqual(island.id === "sareer" ? [island.demo, island.github] : [island.demo || island.github]);
 });
 
 test("Back leads to the map, from any island and from a direct link", async () => {
@@ -78,7 +79,7 @@ test.each(PROJECTS.map((project) => [project.title, project]))("the list tells a
   const toggle = list().queryByRole("button", { name: `${title} case study` });
   if (!project.objective) {
     expect(toggle).not.toBeInTheDocument();
-    expect(list().getByRole("link", { name: new RegExp(`of ${title} \\(opens`) })).toHaveAttribute("href", project.demo || project.github);
+    expect(list().getByRole("link", { name: `${project.cta} of ${title} (opens in a new tab)` })).toHaveAttribute("href", project.demo || project.github);
     return;
   }
   fireEvent.click(toggle);
